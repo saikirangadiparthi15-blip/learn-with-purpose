@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Learn With Purpose</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F3F4FF;
+            color: #14213D;
+        }
+
+        header {
+            background: linear-gradient(
+                135deg,
+                #14213D,
+                #49318F,
+                #7952D6
+            );
+
+            color: white;
+            padding: 28px 20px;
+            border-radius: 0 0 28px 28px;
+        }
+
+        header h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #D8D5FF;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px #14213D12;
+        }
+
+        .welcome h2 {
+            color: #49318F;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #64708A;
+            line-height: 1.7;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px #14213D12;
+        }
+
+        .card h3 {
+            color: #49318F;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #D9D9EF;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #FAFAFF;
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .mic-area {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .mic-button {
+            width: 85px;
+            height: 85px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(
+                135deg,
+                #7952D6,
+                #23C9D8
+            );
+            color: white;
+            font-size: 35px;
+            box-shadow: 0 6px 20px #7952D650;
+        }
+
+        .mic-area p {
+            margin-top: 12px;
+            color: #64708A;
+        }
+
+        .primary-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #49318F;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .secondary-button {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #7952D6;
+            border-radius: 12px;
+            background: white;
+            color: #49318F;
+            font-size: 15px;
+            margin-top: 10px;
+        }
+
+        .history {
+            background: #F3F4FF;
+            padding: 15px;
+            border-radius: 12px;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        .topic {
+            display: inline-block;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #EEE9FF;
+            color: #49318F;
+            margin: 5px 3px;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #14213D;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <header>
+
+        <h1>✦ Learn With Purpose</h1>
+
+        <p>
+            Your AI-powered personal learning guide
+        </p>
+
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+
+            <h2>Hello, Student! 👋</h2>
+
+            <p>
+                Don't just study to pass exams.
+                Understand why you learn,
+                discover real-life applications,
+                and build your future with knowledge.
+            </p>
+
+        </section>
+
+
+        <section class="card">
+
+            <h3>🌐 Choose Your Language</h3>
+
+            <label for="language">
+                Preferred Language
+            </label>
+
+            <select id="language">
+
+                <option value="en-IN">
+                    English
+                </option>
+
+                <option value="te-IN">
+                    తెలుగు - Telugu
+                </option>
+
+                <option value="hi-IN">
+                    हिन्दी - Hindi
+                </option>
+
+            </select>
+
+        </section>
+
+
+        <section class="card">
+
+            <h3>🎙️ Ask Your Learning Guide</h3>
+
+            <div class="mic-area">
+
+                <button
+                    id="micButton"
+                    class="mic-button">
+
+                    🎤
+
+                </button>
+
+                <p>
+                    Tap the microphone and ask your question
+                </p>
+
+            </div>
+
+            <label for="question">
+                Type or edit your question
+            </label>
+
+            <textarea
+                id="question"
+                rows="4"
+                placeholder="Example: Why should I learn mathematics?">
+            </textarea>
+
+            <button
+                id="sendButton"
+                class="primary-button">
+
+                Ask Your Question →
+
+            </button>
+
+            <button
+                id="speakButton"
+                class="secondary-button">
+
+                🔊 Listen to Answer
+
+            </button>
+
+            <div id="status">
+                Ready to learn!
+            </div>
+
+            <div
+                id="chatHistory"
+                class="history">
+
+                Hello! Welcome to your learning guide.
+                What would you like to understand today?
+
+            </div>
+
+        </section>
+
+
+        <section class="card">
+
+            <h3>🚀 Explore Your Interests</h3>
+
+            <button class="topic"
+                data-question="Why should I learn mathematics?">
+                Mathematics
+            </button>
+
+            <button class="topic"
+                data-question="What are the applications of physics?">
+                Physics
+            </button>
+
+            <button class="topic"
+                data-question="How is programming used in real life?">
+                Programming
+            </button>
+
+            <button class="topic"
+                data-question="How does artificial intelligence work?">
+                Artificial Intelligence
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            Learn Today. Apply Tomorrow.
+            Build Your Future.
+        </p>
+
+        <p>
+            © 2026 Learn With Purpose
+        </p>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
