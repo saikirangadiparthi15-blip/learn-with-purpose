@@ -1,0 +1,232 @@
+
+/* LEARN WITH PURPOSE
+   Main application stylesheet
+*/
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #14213D;
+    --purple: #7952D6;
+    --deep-purple: #49318F;
+    --cyan: #23C9D8;
+    --background: #F3F4FF;
+    --white: #FFFFFF;
+    --text: #14213D;
+    --muted: #64708A;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+/* HEADER */
+
+header {
+    background: linear-gradient(
+        135deg,
+        var(--navy),
+        var(--deep-purple),
+        var(--purple)
+    );
+
+    color: white;
+    padding: 30px 20px;
+    border-radius: 0 0 28px 28px;
+}
+
+header h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #D8D5FF;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* CARDS */
+
+.welcome,
+.card {
+    background: var(--white);
+    padding: 22px;
+    border-radius: 18px;
+    margin-top: 20px;
+
+    box-shadow: 0 5px 20px
+        rgba(20, 33, 61, 0.07);
+}
+
+.welcome h2,
+.card h3 {
+    color: var(--deep-purple);
+    margin-bottom: 15px;
+}
+
+.welcome p {
+    color: var(--muted);
+}
+
+/* INPUTS */
+
+select,
+textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #D9D9EF;
+    border-radius: 12px;
+    font-size: 16px;
+    background: #FAFAFF;
+    margin-bottom: 15px;
+    color: var(--text);
+}
+
+textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* MICROPHONE */
+
+.mic-area {
+    text-align: center;
+    padding: 20px;
+}
+
+.mic-button {
+    width: 85px;
+    height: 85px;
+    border: none;
+    border-radius: 50%;
+
+    background: linear-gradient(
+        135deg,
+        var(--purple),
+        var(--cyan)
+    );
+
+    color: white;
+    font-size: 35px;
+
+    box-shadow: 0 6px 20px
+        rgba(121, 82, 214, 0.3);
+}
+
+.mic-button:hover {
+    transform: scale(1.05);
+}
+
+.mic-area p {
+    margin-top: 12px;
+    color: var(--muted);
+}
+
+/* BUTTONS */
+
+.primary-button,
+.secondary-button {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 16px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.primary-button {
+    border: none;
+    background: var(--deep-purple);
+    color: white;
+    font-weight: bold;
+}
+
+.secondary-button {
+    border: 1px solid var(--purple);
+    background: white;
+    color: var(--deep-purple);
+}
+
+/* CHAT HISTORY */
+
+.history {
+    background: var(--background);
+    padding: 15px;
+    border-radius: 12px;
+    line-height: 1.7;
+    margin-top: 15px;
+}
+
+/* EXPLORE TOPICS */
+
+.topic {
+    display: inline-block;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #EEE9FF;
+    color: var(--deep-purple);
+    margin: 5px 3px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* FOOTER */
+
+footer {
+    background: var(--navy);
+    color: white;
+    text-align: center;
+    padding: 22px;
+    margin-top: 30px;
+    font-size: 13px;
+}
+
+/* INTERACTION */
+
+button {
+    transition: 0.2s ease;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    .container {
+        padding: 14px;
+    }
+
+    .welcome,
+    .card {
+        padding: 18px;
+    }
+
+}
