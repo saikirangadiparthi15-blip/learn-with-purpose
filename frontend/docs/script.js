@@ -1,477 +1,598 @@
 
 /* =====================================================
    LEARN WITH PURPOSE
-   SCRIPT.JS - PART 1 OF 2
-   ===================================================== */
+   COMPLETE SCRIPT.JS — PART 1 OF 2
+===================================================== */
 
-/* 1. BACKEND CONFIGURATION */
+// 1. BACKEND CONFIGURATION
 
-// Replace with your actual Render backend URL.
-const API_BASE = "https://YOUR-RENDER-SERVICE.onrender.com";
+const API_BASE = "https://learn-with-purpose-2.onrender.com";
 
 
-/* 2. ALL 33 SUBJECTS */
+// 2. SUBJECT DATABASE
 
 const subjects = [
-  { name: "Mathematics", category: "Academic", icon: "📐" },
-  { name: "Physics", category: "Academic", icon: "⚛️" },
-  { name: "Chemistry", category: "Academic", icon: "🧪" },
-  { name: "Biology", category: "Academic", icon: "🧬" },
-  { name: "Computer Science", category: "Technology", icon: "💻" },
-  { name: "English", category: "Languages", icon: "📖" },
-  { name: "History", category: "Humanities", icon: "🏛️" },
-  { name: "Geography", category: "Humanities", icon: "🌍" },
-  { name: "Economics", category: "Commerce", icon: "📊" },
-  { name: "Statistics", category: "Academic", icon: "📈" },
-  { name: "Psychology", category: "Humanities", icon: "🧠" },
-  { name: "Sociology", category: "Humanities", icon: "👥" },
-  { name: "Political Science", category: "Humanities", icon: "⚖️" },
-  { name: "Civics", category: "Humanities", icon: "🏛️" },
-  { name: "Environmental Science", category: "Science", icon: "🌱" },
-  { name: "Commerce", category: "Commerce", icon: "💼" },
-  { name: "Accountancy", category: "Commerce", icon: "🧾" },
-  { name: "Business Studies", category: "Commerce", icon: "📚" },
-  { name: "Agriculture", category: "Science", icon: "🌾" },
-  { name: "Artificial Intelligence", category: "Technology", icon: "🤖" },
-  { name: "Cybersecurity", category: "Technology", icon: "🔐" },
-  { name: "Data Science", category: "Technology", icon: "📊" },
-  { name: "Electrical Engineering", category: "Engineering", icon: "⚡" },
-  { name: "Electronics Engineering", category: "Engineering", icon: "🔌" },
-  { name: "Mechanical Engineering", category: "Engineering", icon: "⚙️" },
-  { name: "Civil Engineering", category: "Engineering", icon: "🏗️" },
-  { name: "Web Development", category: "Technology", icon: "🌐" },
-  { name: "Cloud Computing", category: "Technology", icon: "☁️" },
-  { name: "Robotics", category: "Technology", icon: "🦾" },
-  { name: "Number System", category: "Competitive Exams", icon: "🔢" },
-  { name: "Logical Reasoning", category: "Competitive Exams", icon: "🧩" },
-  { name: "Quantitative Aptitude", category: "Competitive Exams", icon: "📝" },
-  { name: "Indian Polity", category: "Competitive Exams", icon: "🇮🇳" }
+    { name: "Mathematics", category: "School Subjects", icon: "📐" },
+    { name: "Physics", category: "School Subjects", icon: "⚛️" },
+    { name: "Chemistry", category: "School Subjects", icon: "🧪" },
+    { name: "Biology", category: "School Subjects", icon: "🧬" },
+    { name: "Computer Science", category: "Technology", icon: "💻" },
+    { name: "English", category: "Languages", icon: "📖" },
+    { name: "History", category: "Humanities", icon: "🏛️" },
+    { name: "Geography", category: "Humanities", icon: "🌍" },
+    { name: "Economics", category: "Commerce", icon: "📊" },
+    { name: "Statistics", category: "School Subjects", icon: "📈" },
+    { name: "Psychology", category: "Humanities", icon: "🧠" },
+    { name: "Sociology", category: "Humanities", icon: "👥" },
+    { name: "Political Science", category: "Humanities", icon: "⚖️" },
+    { name: "Civics", category: "Humanities", icon: "🏛️" },
+    { name: "Environmental Science", category: "School Subjects", icon: "🌱" },
+    { name: "Commerce", category: "Commerce", icon: "💼" },
+    { name: "Accountancy", category: "Commerce", icon: "🧾" },
+    { name: "Business Studies", category: "Commerce", icon: "📚" },
+    { name: "Agriculture", category: "Other Learning", icon: "🌾" },
+    { name: "Artificial Intelligence", category: "Technology", icon: "🤖" },
+    { name: "Cybersecurity", category: "Technology", icon: "🔐" },
+    { name: "Data Science", category: "Technology", icon: "📊" },
+    { name: "Electrical Engineering", category: "Engineering", icon: "⚡" },
+    { name: "Electronics Engineering", category: "Engineering", icon: "🔌" },
+    { name: "Mechanical Engineering", category: "Engineering", icon: "⚙️" },
+    { name: "Civil Engineering", category: "Engineering", icon: "🏗️" },
+    { name: "Web Development", category: "Technology", icon: "🌐" },
+    { name: "Cloud Computing", category: "Technology", icon: "☁️" },
+    { name: "Robotics", category: "Technology", icon: "🦾" },
+    { name: "Number System", category: "Competitive Exams", icon: "🔢" },
+    { name: "Logical Reasoning", category: "Competitive Exams", icon: "🧩" },
+    { name: "Quantitative Aptitude", category: "Competitive Exams", icon: "📏" },
+    { name: "Indian Polity", category: "Competitive Exams", icon: "🇮🇳" }
 ];
 
 
-/* 3. GET HTML ELEMENTS */
+// 3. GET HTML ELEMENTS
 
 const subjectGrid = document.getElementById("subjectGrid");
-const searchInput = document.getElementById("searchSubject");
+const searchSubject = document.getElementById("searchSubject");
 const categoryFilter = document.getElementById("categoryFilter");
 const selectedSubject = document.getElementById("selectedSubject");
 
 const questionInput = document.getElementById("question");
 const chatHistory = document.getElementById("chatHistory");
-const sendButton = document.getElementById("sendBtn");
+
+const sendBtn = document.getElementById("sendBtn");
 const statusElement = document.getElementById("status");
 
 
-/* 4. DISPLAY SUBJECTS */
+// 4. LANGUAGE SUPPORT
 
-function renderSubjects(list = subjects) {
-  if (!subjectGrid) return;
+function getSelectedLanguage() {
 
-  subjectGrid.innerHTML = "";
+    const languageElement =
+        document.getElementById("language") ||
+        document.getElementById("languageSelect");
 
-  const noResults = document.getElementById("noResults");
+    if (!languageElement) return "en-IN";
 
-  if (list.length === 0) {
-    if (noResults) noResults.style.display = "block";
-    return;
-  }
+    const value = languageElement.value.toLowerCase();
 
-  if (noResults) noResults.style.display = "none";
+    if (value.includes("telugu") || value === "te" || value === "te-in") {
+        return "te-IN";
+    }
 
-  list.forEach(subject => {
-    const card = document.createElement("button");
+    if (value.includes("hindi") || value === "hi" || value === "hi-in") {
+        return "hi-IN";
+    }
 
-    card.type = "button";
-    card.className = "subject-card";
-
-    card.innerHTML = `
-      <span class="subject-icon">${subject.icon}</span>
-      <span class="subject-name">${subject.name}</span>
-      <span class="subject-category">${subject.category}</span>
-    `;
-
-    card.addEventListener("click", () => {
-      if (selectedSubject) {
-        selectedSubject.value = subject.name;
-      }
-
-      document.querySelectorAll(".subject-card").forEach(item => {
-        item.classList.remove("active");
-      });
-
-      card.classList.add("active");
-
-      const aiSection = document.getElementById("ai");
-
-      if (aiSection) {
-        aiSection.scrollIntoView({ behavior: "smooth" });
-      }
-
-      if (questionInput) {
-        questionInput.focus();
-      }
-    });
-
-    subjectGrid.appendChild(card);
-  });
+    return "en-IN";
 }
 
 
-/* 5. SEARCH AND FILTER SUBJECTS */
+// 5. RENDER SUBJECTS
+
+function renderSubjects(subjectList) {
+
+    if (!subjectGrid) return;
+
+    subjectGrid.replaceChildren();
+
+    if (subjectList.length === 0) {
+
+        const message = document.createElement("p");
+        message.textContent = "No subjects found.";
+
+        subjectGrid.appendChild(message);
+        return;
+    }
+
+    subjectList.forEach(subject => {
+
+        const card = document.createElement("div");
+
+        card.className = "subject-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", "Select " + subject.name);
+
+        const icon = document.createElement("div");
+        icon.className = "subject-icon";
+        icon.textContent = subject.icon;
+
+        const name = document.createElement("h3");
+        name.textContent = subject.name;
+
+        const category = document.createElement("p");
+        category.textContent = subject.category;
+
+        card.append(icon, name, category);
+
+        function selectThisSubject() {
+
+            if (selectedSubject) {
+                selectedSubject.value = subject.name;
+            }
+
+            document.querySelectorAll(".subject-card")
+                .forEach(item => item.classList.remove("active"));
+
+            card.classList.add("active");
+
+            if (questionInput) questionInput.focus();
+        }
+
+        card.addEventListener("click", selectThisSubject);
+
+        card.addEventListener("keydown", event => {
+
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectThisSubject();
+            }
+        });
+
+        subjectGrid.appendChild(card);
+    });
+}
+
+
+// 6. CATEGORY FILTER
+
+function setupCategoryFilter() {
+
+    if (!categoryFilter) return;
+
+    const categories = [
+        ...new Set(subjects.map(item => item.category))
+    ];
+
+    categoryFilter.replaceChildren();
+
+    const allOption = document.createElement("option");
+    allOption.value = "all";
+    allOption.textContent = "All Categories";
+
+    categoryFilter.appendChild(allOption);
+
+    categories.forEach(category => {
+
+        const option = document.createElement("option");
+
+        option.value = category;
+        option.textContent = category;
+
+        categoryFilter.appendChild(option);
+    });
+}
+
+
+// 7. FILTER SUBJECTS
 
 function filterSubjects() {
-  const searchText = searchInput
-    ? searchInput.value.toLowerCase().trim()
-    : "";
 
-  const selectedCategory = categoryFilter
-    ? categoryFilter.value
-    : "all";
+    const searchText = searchSubject
+        ? searchSubject.value.toLowerCase().trim()
+        : "";
 
-  const filtered = subjects.filter(subject => {
-    const matchesSearch =
-      subject.name.toLowerCase().includes(searchText);
+    const category = categoryFilter
+        ? categoryFilter.value
+        : "all";
 
-    const matchesCategory =
-      selectedCategory === "all" ||
-      subject.category === selectedCategory;
+    const filtered = subjects.filter(subject => {
 
-    return matchesSearch && matchesCategory;
-  });
+        const matchesSearch =
+            subject.name.toLowerCase().includes(searchText);
 
-  renderSubjects(filtered);
-}
+        const matchesCategory =
+            category === "all" || subject.category === category;
 
-if (searchInput) {
-  searchInput.addEventListener("input", filterSubjects);
-}
-
-if (categoryFilter) {
-  const categories = [
-    ...new Set(subjects.map(subject => subject.category))
-  ];
-
-  categories.forEach(category => {
-    const option = document.createElement("option");
-
-    option.value = category;
-    option.textContent = category;
-
-    categoryFilter.appendChild(option);
-  });
-
-  categoryFilter.addEventListener("change", filterSubjects);
-}
-
-
-/* 6. DISPLAY CHAT MESSAGES */
-
-function addMessage(message, sender) {
-  if (!chatHistory) return;
-
-  const messageElement = document.createElement("div");
-
-  messageElement.className =
-    sender === "user" ? "user-message" : "bot-message";
-
-  const label = document.createElement("strong");
-
-  label.textContent =
-    sender === "user" ? "You: " : "Learn With Purpose AI: ";
-
-  const content = document.createElement("span");
-  content.textContent = message;
-
-  messageElement.appendChild(label);
-  messageElement.appendChild(content);
-
-  chatHistory.appendChild(messageElement);
-
-  chatHistory.scrollTop = chatHistory.scrollHeight;
-}
-
-
-/* 7. AI TUTOR CONNECTION */
-
-async function sendQuestion() {
-  if (!questionInput) return;
-
-  const question = questionInput.value.trim();
-
-  const subject = selectedSubject
-    ? selectedSubject.value
-    : "General Learning";
-
-  const languageElement = document.getElementById("language");
-
-  const language = languageElement
-    ? languageElement.value
-    : "English";
-
-  if (!question) {
-    alert("Please enter your question first.");
-    questionInput.focus();
-    return;
-  }
-
-  if (API_BASE.includes("YOUR-RENDER-SERVICE")) {
-    addMessage(
-      "Please configure your actual Render backend URL in script.js.",
-      "bot"
-    );
-    return;
-  }
-
-  addMessage(question, "user");
-  questionInput.value = "";
-
-  if (sendButton) {
-    sendButton.disabled = true;
-    sendButton.textContent = "Thinking...";
-  }
-
-  if (statusElement) {
-    statusElement.textContent = "Connecting to AI...";
-  }
-
-  try {
-    const response = await fetch(`${API_BASE}/ask`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        question: question,
-        subject: subject,
-        language: language
-      })
+        return matchesSearch && matchesCategory;
     });
 
-    const data = await response.json().catch(() => ({}));
+    renderSubjects(filtered);
+}
 
-    if (!response.ok) {
-      throw new Error(
-        data.detail ||
-        data.message ||
-        `Server error (${response.status})`
-      );
+
+// 8. DISPLAY CHAT MESSAGES
+
+function addMessage(message, sender) {
+
+    if (!chatHistory) return null;
+
+    const messageBox = document.createElement("div");
+
+    messageBox.className =
+        sender === "user" ? "user-message" : "ai-message";
+
+    const content = document.createElement("div");
+
+    content.className = "message-content";
+    content.textContent = String(message);
+    content.style.whiteSpace = "pre-wrap";
+    content.style.overflowWrap = "anywhere";
+
+    messageBox.appendChild(content);
+    chatHistory.appendChild(messageBox);
+
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+
+    return messageBox;
+}
+
+
+// 9. SEND QUESTION TO AI BACKEND
+
+async function sendQuestion() {
+
+    if (!questionInput) return;
+
+    const question = questionInput.value.trim();
+
+    const subject = selectedSubject
+        ? selectedSubject.value.trim()
+        : "General Learning";
+
+    const language = getSelectedLanguage();
+
+    if (!question) {
+        alert("Please enter your question.");
+        questionInput.focus();
+        return;
     }
 
-    const answer =
-      data.answer ||
-      data.response ||
-      data.message ||
-      data.result;
-
-    if (!answer) {
-      throw new Error(
-        "No answer received. Check your backend response format."
-      );
+    if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Thinking...";
     }
 
-    addMessage(answer, "bot");
+    addMessage(question, "user");
 
-    if (statusElement) {
-      statusElement.textContent = "AI Tutor connected";
-    }
+    questionInput.value = "";
 
-  } catch (error) {
-    console.error("AI Tutor Error:", error);
-
-    addMessage(
-      "AI is temporarily unavailable. Check your internet, Render backend, API configuration and /ask endpoint. Error: " +
-      error.message,
-      "bot"
+    const loadingMessage = addMessage(
+        "AI is preparing your answer...",
+        "ai"
     );
 
-    if (statusElement) {
-      statusElement.textContent = "AI temporarily unavailable";
-    }
+    try {
 
-  } finally {
-    if (sendButton) {
-      sendButton.disabled = false;
-      sendButton.textContent = "Send";
+        const response = await fetch(`${API_BASE}/ask`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                question: question,
+                subject: subject,
+                language: language
+            })
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("The server returned an invalid response.");
+        }
+
+        if (!response.ok) {
+
+            const errorMessage =
+                data.detail ||
+                data.message ||
+                `Server error (${response.status})`;
+
+            throw new Error(errorMessage);
+        }
+
+        const answer =
+            data.answer ||
+            data.response ||
+            data.message ||
+            data.result;
+
+        if (!answer) {
+            throw new Error("The AI did not return an answer.");
+        }
+
+        if (loadingMessage) {
+
+            loadingMessage.querySelector(".message-content").textContent =
+                String(answer);
+        }
+
+        if (statusElement) {
+            statusElement.textContent = "AI response received";
+        }
+
+    } catch (error) {
+
+        console.error("AI request error:", error);
+
+        if (loadingMessage) {
+
+            loadingMessage.querySelector(".message-content").textContent =
+                "Sorry! AI is temporarily unavailable.\n\n" +
+                "Reason: " + error.message +
+                "\n\nPlease check your backend deployment and API configuration.";
+        }
+
+        if (statusElement) {
+            statusElement.textContent = "AI service unavailable";
+        }
+
+    } finally {
+
+        if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send";
+        }
+
+        questionInput.focus();
     }
-  }
 }
 
-/* =====================================================
-   LEARN WITH PURPOSE
-   SCRIPT.JS - PART 2 OF 2
-   ===================================================== */
-
-
-/* 8. SEND BUTTON */
-
-if (sendButton) {
-  sendButton.addEventListener("click", sendQuestion);
-}
-
-
-/* 9. ENTER KEY TO SEND MESSAGE */
-
-if (questionInput) {
-  questionInput.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendQuestion();
-    }
-  });
-}
-
-
-/* 10. CLEAR CHAT */
+// 10. CLEAR CHAT
 
 function clearChat() {
-  if (chatHistory) {
-    chatHistory.innerHTML = "";
-  }
 
-  addMessage(
-    "Hello! Welcome to Learn With Purpose. Ask me a question to start learning.",
-    "bot"
-  );
+    if (!chatHistory) return;
+
+    chatHistory.replaceChildren();
+
+    addMessage(
+        "Welcome to Learn With Purpose! Ask me anything about your studies.",
+        "ai"
+    );
 }
 
 
-/* 11. VOICE INPUT */
+// 11. VOICE INPUT
 
 function startVoiceInput() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
 
-  if (!SpeechRecognition) {
-    alert(
-      "Voice recognition is not supported in this browser. Try a supported browser."
-    );
-    return;
-  }
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = "en-IN";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    if (statusElement) {
-      statusElement.textContent = "Listening...";
-    }
-  };
-
-  recognition.onresult = event => {
-    const transcript =
-      event.results[0][0].transcript;
-
-    if (questionInput) {
-      questionInput.value = transcript;
+    if (!SpeechRecognition) {
+        alert("Voice recognition is not supported in this browser.");
+        return;
     }
 
-    if (statusElement) {
-      statusElement.textContent = "Voice captured";
-    }
-  };
+    const recognition = new SpeechRecognition();
 
-  recognition.onerror = () => {
-    if (statusElement) {
-      statusElement.textContent = "Voice input failed";
-    }
-  };
+    recognition.lang = getSelectedLanguage();
+    recognition.continuous = false;
+    recognition.interimResults = false;
 
-  recognition.start();
+    recognition.onstart = function () {
+
+        if (statusElement) {
+            statusElement.textContent = "Listening...";
+        }
+    };
+
+    recognition.onresult = function (event) {
+
+        const transcript = event.results[0][0].transcript;
+
+        if (questionInput) {
+            questionInput.value = transcript;
+        }
+
+        if (statusElement) {
+            statusElement.textContent = "Voice input received";
+        }
+    };
+
+    recognition.onerror = function (event) {
+
+        console.error("Voice recognition error:", event.error);
+
+        if (statusElement) {
+            statusElement.textContent = "Voice input failed";
+        }
+    };
+
+    recognition.onend = function () {
+
+        if (statusElement) {
+            statusElement.textContent = "Ready";
+        }
+    };
+
+    recognition.start();
 }
 
 
-/* 12. TEXT TO SPEECH */
+// 12. TEXT TO SPEECH
 
 function speakText(text) {
-  if (!("speechSynthesis" in window)) {
-    alert(
-      "Text-to-speech is not supported in this browser."
-    );
-    return;
-  }
 
-  const speech = new SpeechSynthesisUtterance(text);
+    if (!("speechSynthesis" in window)) {
+        alert("Text-to-speech is not supported.");
+        return;
+    }
 
-  speech.lang = "en-IN";
-  speech.rate = 0.9;
-  speech.pitch = 1;
+    window.speechSynthesis.cancel();
 
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(speech);
+    const speech = new SpeechSynthesisUtterance(text);
+
+    speech.lang = getSelectedLanguage();
+    speech.rate = 0.9;
+    speech.pitch = 1;
+
+    window.speechSynthesis.speak(speech);
 }
 
 
-/* 13. MOBILE MENU */
+// 13. MOBILE MENU
 
 function toggleMenu() {
-  const mobileMenu =
-    document.getElementById("mobileMenu");
 
-  if (mobileMenu) {
-    mobileMenu.classList.toggle("active");
-  }
+    const menu = document.getElementById("mobileMenu");
+
+    if (!menu) return;
+
+    menu.classList.toggle("active");
 }
 
 
-/* 14. BACKEND STATUS CHECK */
+// 14. CHECK BACKEND CONNECTION
 
 async function checkBackend() {
-  if (
-    !API_BASE ||
-    API_BASE.includes("YOUR-RENDER-SERVICE")
-  ) {
-    return;
-  }
-
-  try {
-    const response =
-      await fetch(`${API_BASE}/health`);
-
-    if (!response.ok) {
-      throw new Error("Backend health check failed");
-    }
 
     if (statusElement) {
-      statusElement.textContent =
-        "Backend is online";
+        statusElement.textContent = "Checking backend...";
     }
 
-  } catch (error) {
-    console.error("Backend Status:", error);
+    try {
 
-    if (statusElement) {
-      statusElement.textContent =
-        "Backend is unavailable";
+        const response = await fetch(`${API_BASE}/health`);
+
+        if (!response.ok) {
+            throw new Error("Backend returned " + response.status);
+        }
+
+        const data = await response.json();
+
+        console.log("Backend health:", data);
+
+        if (statusElement) {
+            statusElement.textContent = "Backend connected";
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Backend connection error:", error);
+
+        if (statusElement) {
+            statusElement.textContent = "Backend connection failed";
+        }
+
+        return false;
     }
-  }
 }
 
 
-/* 15. INITIALIZE WEBSITE */
+// 15. CHECK AI CONFIGURATION
 
-document.addEventListener("DOMContentLoaded", () => {
+async function checkAIStatus() {
 
-  // Display all 33 subjects.
-  renderSubjects();
+    try {
 
-  // Display welcome message.
-  if (chatHistory && chatHistory.children.length === 0) {
-    addMessage(
-      "Welcome to Learn With Purpose! Select a subject and ask your learning question.",
-      "bot"
+        const response = await fetch(`${API_BASE}/ai-status`);
+
+        const data = await response.json();
+
+        console.log("AI status:", data);
+
+        return data;
+
+    } catch (error) {
+
+        console.error("AI status check failed:", error);
+
+        return null;
+    }
+}
+
+
+// 16. INITIALIZE WEBSITE
+
+function initializeLearnWithPurpose() {
+
+    setupCategoryFilter();
+
+    renderSubjects(subjects);
+
+    if (searchSubject) {
+        searchSubject.addEventListener("input", filterSubjects);
+    }
+
+    if (categoryFilter) {
+        categoryFilter.addEventListener("change", filterSubjects);
+    }
+
+    if (sendBtn) {
+        sendBtn.addEventListener("click", sendQuestion);
+    }
+
+    if (questionInput) {
+
+        questionInput.addEventListener("keydown", event => {
+
+            if (event.key === "Enter" && !event.shiftKey) {
+
+                event.preventDefault();
+                sendQuestion();
+            }
+        });
+    }
+
+    checkBackend();
+    checkAIStatus();
+
+    if (chatHistory && chatHistory.children.length === 0) {
+
+        addMessage(
+            "Welcome to Learn With Purpose! 🎓\n\n" +
+            "Your learning journey starts here.\n" +
+            "Select a subject and ask your question.",
+            "ai"
+        );
+    }
+
+    console.log("Learn With Purpose initialized successfully.");
+}
+
+
+// 17. GLOBAL FUNCTIONS FOR HTML BUTTONS
+
+window.sendQuestion = sendQuestion;
+window.clearChat = clearChat;
+window.startVoiceInput = startVoiceInput;
+window.speakText = speakText;
+window.toggleMenu = toggleMenu;
+window.checkBackend = checkBackend;
+window.checkAIStatus = checkAIStatus;
+
+
+// 18. START APPLICATION
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeLearnWithPurpose,
+        { once: true }
     );
-  }
 
-  // Check backend connection.
-  checkBackend();
+} else {
 
-});
-
-
-/* =====================================================
-   END OF LEARN WITH PURPOSE SCRIPT.JS
-   ===================================================== */
+    initializeLearnWithPurpose();
+}
