@@ -1,11 +1,13 @@
 
 # ==========================================================
 # LEARN WITH PURPOSE
-# FastAPI Backend - Part 1 of 2
+# DUAL MODE BACKEND
+# PART 1 OF 2
 # ==========================================================
 
 import os
 import logging
+
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
@@ -23,21 +25,11 @@ from openai import (
 
 
 # ==========================================================
-# 1. LOGGING
-# ==========================================================
-
-logging.basicConfig(level=logging.INFO)
-
-logger = logging.getLogger("learn_with_purpose")
-
-
-# ==========================================================
-# 2. APPLICATION CONFIGURATION
+# 1. CONFIGURATION
 # ==========================================================
 
 APP_NAME = "Learn With Purpose"
-
-APP_VERSION = "1.0.0"
+APP_VERSION = "2.0.0"
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
@@ -46,75 +38,64 @@ OPENAI_MODEL = os.getenv(
     "gpt-4.1-mini"
 )
 
+logging.basicConfig(level=logging.INFO)
 
-# ==========================================================
-# 3. CORS CONFIGURATION
-# ==========================================================
-
-DEFAULT_ORIGINS = [
-    "https://saikirangadiparthi15-blip.github.io",
-    "http://localhost:3000",
-    "http://127.0.0.1:5500",
-]
-
-configured_origins = os.getenv("ALLOWED_ORIGINS", "")
-
-if configured_origins.strip():
-    ALLOWED_ORIGINS = [
-        origin.strip()
-        for origin in configured_origins.split(",")
-        if origin.strip()
-    ]
-else:
-    ALLOWED_ORIGINS = DEFAULT_ORIGINS
+logger = logging.getLogger("learn_with_purpose")
 
 
 # ==========================================================
-# 4. CREATE FASTAPI APPLICATION
+# 2. FASTAPI APPLICATION
 # ==========================================================
 
 app = FastAPI(
     title=APP_NAME,
-    description=(
-        "An AI-powered learning platform "
-        "for students and competitive exam aspirants."
-    ),
-    version=APP_VERSION,
+    description="AI-powered student learning platform",
+    version=APP_VERSION
 )
 
 
 # ==========================================================
-# 5. ENABLE CORS
+# 3. CORS
 # ==========================================================
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
+    allow_origins=[
+        "https://saikirangadiparthi15-blip.github.io",
+        "http://localhost:3000",
+        "http://127.0.0.1:5500"
+    ],
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["*"]
 )
 
 
 # ==========================================================
-# 6. OPENAI CLIENT
+# 4. OPENAI CLIENT
 # ==========================================================
 
 client: Optional[OpenAI] = None
 
 if OPENAI_API_KEY:
+
     client = OpenAI(
         api_key=OPENAI_API_KEY,
-        timeout=60.0,
-        max_retries=1,
+        timeout=30.0,
+        max_retries=0
     )
-    logger.info("OpenAI API key is configured.")
+
+    logger.info("OpenAI key is configured.")
+
 else:
-    logger.warning("OPENAI_API_KEY is not configured.")
+
+    logger.warning(
+        "OpenAI key is missing. Fallback mode enabled."
+    )
 
 
 # ==========================================================
-# 7. REQUEST MODEL
+# 5. REQUEST MODEL
 # ==========================================================
 
 class AskRequest(BaseModel):
@@ -137,7 +118,7 @@ class AskRequest(BaseModel):
 
 
 # ==========================================================
-# 8. LANGUAGE CONFIGURATION
+# 6. LANGUAGE SUPPORT
 # ==========================================================
 
 LANGUAGES = {
@@ -151,63 +132,114 @@ LANGUAGES = {
 
     "hi": "Hindi",
     "hi-in": "Hindi",
-    "hindi": "Hindi",
+    "hindi": "Hindi"
 }
 
 
-def get_language(language_code: str) -> str:
+def get_language(code: str) -> str:
 
-    normalized = language_code.strip().lower()
-
-    return LANGUAGES.get(normalized, "English")
+    return LANGUAGES.get(
+        code.strip().lower(),
+        "English"
+    )
 
 
 # ==========================================================
-# 9. AI INSTRUCTIONS
+# 7. OPENAI INSTRUCTIONS
 # ==========================================================
 
-def create_instructions(subject: str, language: str) -> str:
+def create_instructions(subject, language):
 
     return f"""
-You are the educational AI assistant of Learn With Purpose.
+You are the educational assistant of Learn With Purpose.
 
-Your goal is to help students understand concepts clearly.
+Subject: {subject}
 
-SUBJECT:
-{subject}
+Response language: {language}
 
-RESPONSE LANGUAGE:
-{language}
+Teaching instructions:
 
-TEACHING RULES:
-
-1. Explain concepts in simple language.
-2. Assume the student may be a beginner.
-3. Explain difficult words.
-4. Use step-by-step explanations.
-5. Give practical examples.
-6. Use headings and bullet points where useful.
-7. Include formulas when relevant.
-8. Explain formulas instead of asking students to memorize them.
-9. For programming questions, include code and explain its output.
-10. For mathematics, show the calculation steps.
-11. For science, explain the underlying concept.
-12. For competitive exams, include useful shortcuts only after explaining
-    the basic method.
-13. Do not invent facts or claim certainty when uncertain.
-14. Keep the answer focused on the student's question.
+1. Explain from beginner level.
+2. Use simple language.
+3. Explain difficult terminology.
+4. Give step-by-step explanations.
+5. Provide practical examples.
+6. Include formulas when necessary.
+7. Explain programming code line by line.
+8. Show output for programming examples.
+9. Explain mathematical calculations.
+10. Use headings and bullet points.
+11. Help students understand, not memorize.
+12. Be accurate and do not invent facts.
 
 Always respond in {language}.
 """
 
 # ==========================================================
 # LEARN WITH PURPOSE
-# FastAPI Backend - Part 2 of 2
+# DUAL MODE BACKEND
+# PART 2 OF 2
 # ==========================================================
 
 
 # ==========================================================
-# 10. HOME ROUTE
+# 8. WITHOUT AI FALLBACK
+# ==========================================================
+
+def fallback_answer(question, subject, language):
+
+    if language == "Telugu":
+
+        return (
+            "Learn With Purpose - సాధారణ అభ్యాస మోడ్\n\n"
+            f"విషయం: {subject}\n"
+            f"మీ ప్రశ్న: {question}\n\n"
+            "ప్రస్తుతం OpenAI AI సేవ అందుబాటులో లేదు.\n"
+            "ఇది AI రూపొందించిన సమాధానం కాదు.\n\n"
+            "చదువుకోవడానికి సూచనలు:\n"
+            "1. ప్రశ్నలోని ముఖ్యమైన పదాలను గుర్తించండి.\n"
+            "2. ఆ అంశానికి సంబంధించిన ప్రాథమిక నిర్వచనాన్ని చదవండి.\n"
+            "3. చిన్న ఉదాహరణలతో అభ్యాసం చేయండి.\n"
+            "4. మీ సమాధానాన్ని పాఠ్యపుస్తకంతో పోల్చండి.\n\n"
+            "OpenAI సేవ అందుబాటులోకి వచ్చినప్పుడు AI సమాధానాలు "
+            "మళ్లీ పనిచేస్తాయి."
+        )
+
+    if language == "Hindi":
+
+        return (
+            "Learn With Purpose - सामान्य अध्ययन मोड\n\n"
+            f"विषय: {subject}\n"
+            f"आपका प्रश्न: {question}\n\n"
+            "फिलहाल OpenAI AI सेवा उपलब्ध नहीं है।\n"
+            "यह AI द्वारा बनाया गया उत्तर नहीं है।\n\n"
+            "अध्ययन के सुझाव:\n"
+            "1. प्रश्न के मुख्य शब्द पहचानें।\n"
+            "2. विषय की मूल परिभाषा पढ़ें।\n"
+            "3. छोटे उदाहरणों के साथ अभ्यास करें।\n"
+            "4. उत्तर को अपनी पाठ्यपुस्तक से जाँचें।"
+        )
+
+    return (
+        "LEARN WITH PURPOSE - BASIC LEARNING MODE\n\n"
+        f"Subject: {subject}\n"
+        f"Your question: {question}\n\n"
+        "OpenAI AI service is currently unavailable.\n"
+        "This is a built-in learning response, not an AI-generated answer.\n\n"
+        "HOW TO STUDY THIS QUESTION:\n\n"
+        "1. Identify the main concept in your question.\n"
+        "2. Read the basic definition of that concept.\n"
+        "3. Understand the important terms.\n"
+        "4. Practise with simple examples.\n"
+        "5. Write the answer in your own words.\n"
+        "6. Check your answer using a trusted textbook.\n\n"
+        "AI answers will become available again when "
+        "OpenAI API access is working."
+    )
+
+
+# ==========================================================
+# 9. HOME
 # ==========================================================
 
 @app.get("/")
@@ -217,25 +249,26 @@ async def home():
         "app": APP_NAME,
         "version": APP_VERSION,
         "status": "running",
-        "message": "Welcome to Learn With Purpose API"
+        "modes": ["AI", "BASIC"],
+        "message": "Welcome to Learn With Purpose"
     }
 
 
 # ==========================================================
-# 11. HEALTH CHECK
+# 10. HEALTH
 # ==========================================================
 
 @app.get("/health")
-async def health_check():
+async def health():
 
     return {
         "status": "healthy",
-        "message": "Server is working correctly"
+        "message": "Backend is working"
     }
 
 
 # ==========================================================
-# 12. AI STATUS
+# 11. AI STATUS
 # ==========================================================
 
 @app.get("/ai-status")
@@ -243,18 +276,104 @@ async def ai_status():
 
     return {
         "app": APP_NAME,
-        "ai_provider": "OpenAI",
+        "provider": "OpenAI",
         "model": OPENAI_MODEL,
         "api_key_configured": bool(OPENAI_API_KEY),
-        "status": (
-            "configured"
-            if OPENAI_API_KEY
-            else "not_configured"
+        "fallback_available": True,
+        "current_mode": (
+            "AI_AVAILABLE_TO_ATTEMPT"
+            if client is not None
+            else "BASIC_MODE"
         ),
         "note": (
-            "This checks whether an API key is configured. "
-            "It does not verify the key or available API credits."
+            "A configured key does not guarantee valid credentials "
+            "or available API credits."
         )
+    }
+
+
+# ==========================================================
+# 12. ASK ENDPOINT
+# ==========================================================
+
+@app.post("/ask")
+async def ask_ai(request: AskRequest):
+
+    question = request.question.strip()
+
+    subject = request.subject.strip() or "General Learning"
+
+    language = get_language(request.language)
+
+    if not question:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a question."
+        )
+
+    # Try OpenAI first.
+
+    if client is not None:
+
+        try:
+
+            response = client.responses.create(
+                model=OPENAI_MODEL,
+                instructions=create_instructions(
+                    subject,
+                    language
+                ),
+                input=question
+            )
+
+            answer = response.output_text
+
+            if answer and answer.strip():
+
+                return {
+                    "status": "success",
+                    "mode": "AI",
+                    "provider": "OpenAI",
+                    "subject": subject,
+                    "language": language,
+                    "answer": answer.strip()
+                }
+
+            logger.warning("OpenAI returned an empty answer.")
+
+        except (
+            AuthenticationError,
+            RateLimitError,
+            APIConnectionError,
+            APIStatusError,
+            APIError
+        ) as error:
+
+            logger.warning(
+                "OpenAI unavailable. Switching to basic mode: %s",
+                type(error).__name__
+            )
+
+        except Exception:
+
+            logger.exception("Unexpected OpenAI error.")
+
+    # Fallback when OpenAI is unavailable.
+
+    answer = fallback_answer(
+        question,
+        subject,
+        language
+    )
+
+    return {
+        "status": "success",
+        "mode": "BASIC",
+        "provider": "Built-in fallback",
+        "subject": subject,
+        "language": language,
+        "answer": answer
     }
 
 
@@ -263,185 +382,40 @@ async def ai_status():
 # ==========================================================
 
 @app.get("/info")
-async def application_info():
+async def info():
 
     return {
         "name": APP_NAME,
         "version": APP_VERSION,
-        "description": "AI-powered educational platform",
         "features": [
-            "AI Learning Assistant",
-            "Multiple Subjects",
-            "English Language Support",
-            "Telugu Language Support",
-            "Hindi Language Support",
-            "Step-by-Step Explanations",
-            "Programming Assistance",
-            "Competitive Exam Preparation"
+            "AI learning assistant",
+            "Basic learning mode",
+            "Multiple subjects",
+            "English support",
+            "Telugu support",
+            "Hindi support",
+            "Step-by-step learning"
         ]
     }
 
 
 # ==========================================================
-# 14. ASK AI ENDPOINT
-# ==========================================================
-
-@app.post("/ask")
-async def ask_ai(request: AskRequest):
-
-    # Validate the question.
-
-    question = request.question.strip()
-
-    if not question:
-
-        raise HTTPException(
-            status_code=400,
-            detail="Please enter a valid question."
-        )
-
-    # Check API configuration.
-
-    if client is None:
-
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "AI service is not configured. "
-                "Please add OPENAI_API_KEY in Render environment variables."
-            )
-        )
-
-    # Prepare subject and language.
-
-    subject = request.subject.strip() or "General Learning"
-
-    language = get_language(request.language)
-
-    instructions = create_instructions(
-        subject=subject,
-        language=language
-    )
-
-    try:
-
-        logger.info(
-            "AI request received. Subject: %s, Language: %s",
-            subject,
-            language
-        )
-
-        # Send request to OpenAI.
-
-        response = client.responses.create(
-            model=OPENAI_MODEL,
-            instructions=instructions,
-            input=question
-        )
-
-        answer = response.output_text
-
-        if not answer or not answer.strip():
-
-            raise HTTPException(
-                status_code=502,
-                detail="AI returned an empty response."
-            )
-
-        logger.info("AI response generated successfully.")
-
-        return {
-            "status": "success",
-            "subject": subject,
-            "language": language,
-            "answer": answer.strip()
-        }
-
-    except HTTPException:
-
-        raise
-
-    except AuthenticationError:
-
-        logger.error("OpenAI authentication failed.")
-
-        raise HTTPException(
-            status_code=502,
-            detail=(
-                "OpenAI authentication failed. "
-                "Check your API key in Render environment variables."
-            )
-        )
-
-    except RateLimitError:
-
-        logger.error("OpenAI rate limit or quota error.")
-
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "OpenAI API quota or rate limit reached. "
-                "Check your API usage, billing and limits."
-            )
-        )
-
-    except APIConnectionError:
-
-        logger.exception("Could not connect to OpenAI.")
-
-        raise HTTPException(
-            status_code=503,
-            detail="Could not connect to the AI provider. Please try again."
-        )
-
-    except APIStatusError as error:
-
-        logger.error(
-            "OpenAI API returned status %s",
-            error.status_code
-        )
-
-        raise HTTPException(
-            status_code=502,
-            detail=(
-                "The AI provider returned an error. "
-                "Please check the Render logs and try again."
-            )
-        )
-
-    except APIError:
-
-        logger.exception("OpenAI API error.")
-
-        raise HTTPException(
-            status_code=502,
-            detail="An AI provider error occurred. Please try again."
-        )
-
-    except Exception:
-
-        logger.exception("Unexpected error in /ask endpoint.")
-
-        raise HTTPException(
-            status_code=500,
-            detail="An unexpected backend error occurred."
-        )
-
-
-# ==========================================================
-# 15. STARTUP MESSAGE
+# 14. STARTUP
 # ==========================================================
 
 @app.on_event("startup")
-async def startup_event():
+async def startup():
 
-    logger.info("----------------------------------------")
-    logger.info("%s backend started.", APP_NAME)
-    logger.info("Model: %s", OPENAI_MODEL)
-    logger.info("OpenAI key configured: %s", bool(OPENAI_API_KEY))
-    logger.info("----------------------------------------")
+    logger.info("%s started.", APP_NAME)
+
+    logger.info(
+        "OpenAI key configured: %s",
+        bool(OPENAI_API_KEY)
+    )
+
+    logger.info("Fallback mode is enabled.")
 
 
 # ==========================================================
-# END OF LEARN WITH PURPOSE BACKEND
+# END OF MAIN.PY
 # ==========================================================
