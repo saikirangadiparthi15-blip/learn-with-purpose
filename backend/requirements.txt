@@ -1,16 +1,8 @@
-# LEARN WITH PURPOSE
-# Python Backend Dependencies
 
 fastapi
 uvicorn[standard]
 pydantic
+openai>=1.66.0
 python-dotenv
-openai
 httpx
 requests
-sqlalchemy
-alembic
-passlib[bcrypt]
-python-jose[cryptography]
-python-multipart
-pytest
