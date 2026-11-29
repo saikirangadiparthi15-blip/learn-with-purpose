@@ -1,359 +1,1401 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15152f">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+<title>Learn With Purpose | Learn. Grow. Succeed.</title>
 
-    <title>Learn With Purpose</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    <style>
+:root {
+    --primary: #6755e8;
+    --secondary: #927cfb;
+    --dark: #15162f;
+    --light: #f6f7ff;
+    --text: #242541;
+    --muted: #777b96;
+    --white: #ffffff;
+}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #F3F4FF;
-            color: #14213D;
-        }
+html {
+    scroll-behavior: smooth;
+}
 
-        header {
-            background: linear-gradient(
-                135deg,
-                #14213D,
-                #49318F,
-                #7952D6
-            );
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--light);
+    color: var(--text);
+}
 
-            color: white;
-            padding: 28px 20px;
-            border-radius: 0 0 28px 28px;
-        }
+button, input, textarea, select {
+    font-family: inherit;
+}
 
-        header h1 {
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
+/* NAVIGATION */
 
-        header p {
-            color: #D8D5FF;
-            font-size: 14px;
-        }
+header {
+    background: white;
+    padding: 15px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 3px 18px rgba(30,30,80,.06);
+}
 
-        .container {
-            max-width: 650px;
-            margin: auto;
-            padding: 20px;
-        }
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--primary);
+}
 
-        .welcome {
-            background: white;
-            padding: 22px;
-            border-radius: 18px;
-            margin-top: 20px;
-            box-shadow: 0 5px 20px #14213D12;
-        }
+.logo span {
+    color: var(--dark);
+}
 
-        .welcome h2 {
-            color: #49318F;
-            margin-bottom: 12px;
-        }
+nav {
+    display: flex;
+    gap: 23px;
+    align-items: center;
+}
 
-        .welcome p {
-            color: #64708A;
-            line-height: 1.7;
-        }
+nav a {
+    text-decoration: none;
+    color: #555770;
+    font-size: 13px;
+    font-weight: 600;
+}
 
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 18px;
-            margin-top: 20px;
-            box-shadow: 0 5px 20px #14213D12;
-        }
+nav a:hover {
+    color: var(--primary);
+}
 
-        .card h3 {
-            color: #49318F;
-            margin-bottom: 15px;
-        }
+.menu-btn {
+    display: none;
+    border: none;
+    background: none;
+    font-size: 25px;
+    cursor: pointer;
+}
 
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
+/* HERO SECTION */
 
-        select, textarea {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #D9D9EF;
-            border-radius: 12px;
-            font-size: 16px;
-            background: #FAFAFF;
-            margin-bottom: 15px;
-        }
+.hero {
+    padding: 75px 7%;
+    background: linear-gradient(120deg,#171735,#4337a5,#8169f5);
+    color: white;
+    display: grid;
+    grid-template-columns: 1.3fr .7fr;
+    align-items: center;
+    gap: 35px;
+}
 
-        textarea {
-            resize: vertical;
-            line-height: 1.5;
-        }
+.hero-label {
+    background: rgba(255,255,255,.15);
+    padding: 9px 15px;
+    border-radius: 30px;
+    display: inline-block;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
 
-        .mic-area {
-            text-align: center;
-            padding: 20px;
-        }
+.hero h1 {
+    font-size: clamp(35px,5vw,57px);
+    line-height: 1.15;
+    margin-bottom: 20px;
+}
 
-        .mic-button {
-            width: 85px;
-            height: 85px;
-            border: none;
-            border-radius: 50%;
-            background: linear-gradient(
-                135deg,
-                #7952D6,
-                #23C9D8
-            );
-            color: white;
-            font-size: 35px;
-            box-shadow: 0 6px 20px #7952D650;
-        }
+.hero h1 span {
+    color: #ffe18b;
+}
 
-        .mic-area p {
-            margin-top: 12px;
-            color: #64708A;
-        }
+.hero p {
+    color: #e2e2ff;
+    max-width: 550px;
+    line-height: 1.8;
+    font-size: 15px;
+}
 
-        .primary-button {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 12px;
-            background: #49318F;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            margin-top: 8px;
-        }
+.primary-btn {
+    background: #ffcf70;
+    color: #24203c;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 25px;
+    display: inline-block;
+    text-decoration: none;
+}
 
-        .secondary-button {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #7952D6;
-            border-radius: 12px;
-            background: white;
-            color: #49318F;
-            font-size: 15px;
-            margin-top: 10px;
-        }
+.hero-art {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 30px;
+    padding: 35px;
+    text-align: center;
+}
 
-        .history {
-            background: #F3F4FF;
-            padding: 15px;
-            border-radius: 12px;
-            line-height: 1.7;
-            margin-top: 15px;
-        }
+.hero-art .big-icon {
+    font-size: 100px;
+}
 
-        .topic {
-            display: inline-block;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            background: #EEE9FF;
-            color: #49318F;
-            margin: 5px 3px;
-            font-weight: bold;
-        }
+.hero-art h3 {
+    font-size: 22px;
+    margin: 15px 0 8px;
+}
 
-        footer {
-            background: #14213D;
-            color: white;
-            text-align: center;
-            padding: 22px;
-            margin-top: 30px;
-            font-size: 13px;
-        }
+.hero-art p {
+    font-size: 13px;
+}
 
-        button {
-            cursor: pointer;
-        }
+/* GENERAL SECTIONS */
 
-        button:active {
-            transform: scale(0.97);
-        }
+section {
+    padding: 65px 7%;
+}
 
-    </style>
+.section-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.section-heading small {
+    color: var(--primary);
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.section-heading h2 {
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* STATS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 15px;
+    margin-top: -30px;
+    position: relative;
+    padding: 0 7%;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(40,40,100,.08);
+}
+
+.stat-card h2 {
+    color: var(--primary);
+    font-size: 26px;
+}
+
+.stat-card p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* SUBJECTS */
+
+.subject-tools {
+    display: flex;
+    gap: 12px;
+    max-width: 650px;
+    margin: 0 auto 25px;
+}
+
+.subject-tools input {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid #e0e2f0;
+    border-radius: 10px;
+    outline: none;
+}
+
+.subject-tools select {
+    padding: 12px;
+    border: 1px solid #e0e2f0;
+    border-radius: 10px;
+    background: white;
+}
+
+.subject-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(155px,1fr));
+    gap: 16px;
+}
+
+.subject-card {
+    background: white;
+    border: 1px solid #ededf7;
+    padding: 22px 12px;
+    border-radius: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.subject-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(80,70,180,.13);
+    border-color: var(--secondary);
+}
+
+.subject-icon {
+    width: 52px;
+    height: 52px;
+    margin: auto auto 12px;
+    display: grid;
+    place-items: center;
+    background: #f0edff;
+    border-radius: 15px;
+    font-size: 25px;
+}
+
+.subject-card h3 {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.subject-card p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+/* AI TUTOR */
+
+.ai-section {
+    background: linear-gradient(135deg,#e9e7ff,#f5f3ff);
+}
+
+.ai-layout {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(50,40,120,.1);
+}
+
+.ai-header {
+    background: linear-gradient(100deg,#4936c6,#8974f8);
+    color: white;
+    padding: 23px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.ai-avatar {
+    background: white;
+    color: var(--primary);
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    font-size: 27px;
+}
+
+.ai-header h3 {
+    font-size: 17px;
+}
+
+.ai-header p {
+    font-size: 12px;
+    opacity: .85;
+}
+
+.ai-content {
+    padding: 23px;
+}
+
+.ai-content label {
+    font-size: 12px;
+    font-weight: 700;
+    display: block;
+    margin: 12px 0 5px;
+}
+
+.ai-content select,
+.ai-content textarea {
+    width: 100%;
+    border: 1px solid #e3e4ef;
+    padding: 13px;
+    border-radius: 10px;
+    outline-color: var(--primary);
+    background: white;
+}
+
+.ai-content textarea {
+    resize: vertical;
+}
+
+.chat-history {
+    background: #f8f8ff;
+    border: 1px solid #ededf7;
+    border-radius: 12px;
+    height: 270px;
+    overflow-y: auto;
+    padding: 15px;
+    margin: 18px 0;
+}
+
+.message {
+    padding: 13px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    max-width: 90%;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ai-message {
+    background: #eeeaff;
+}
+
+.user-message {
+    background: #e1efff;
+    margin-left: auto;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.controls button {
+    padding: 12px 15px;
+    border: none;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.controls button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.controls .secondary-btn {
+    background: #eeeaff;
+    color: var(--primary);
+}
+
+#status {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+/* END OF PART 1 */
+/* CONTINUE DIRECTLY WITH PART 2 */
+</style>
 </head>
 
 <body>
 
-    <header>
+<!-- NAVIGATION -->
 
-        <h1>✦ Learn With Purpose</h1>
+<header>
+    <div class="logo">Learn <span>With Purpose.</span></div>
+
+    <nav id="navigation">
+        <a href="#home">Home</a>
+        <a href="#subjects">Subjects</a>
+        <a href="#ai">AI Tutor</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+</header>
+
+<!-- HERO -->
+
+<div class="hero" id="home">
+
+    <div>
+        <div class="hero-label">✨ YOUR FUTURE STARTS HERE</div>
+
+        <h1>Learn Smarter.<br>
+        Grow Faster.<br>
+        <span>Achieve More.</span></h1>
 
         <p>
-            Your AI-powered personal learning guide
+            Discover knowledge, develop skills and explore
+            endless opportunities with your personal AI-powered
+            learning companion.
         </p>
 
-    </header>
+        <a href="#subjects" class="primary-btn">
+            Start Learning →
+        </a>
+    </div>
 
-    <main class="container">
+    <div class="hero-art">
+        <div class="big-icon">🎓</div>
+        <h3>Your Learning Journey</h3>
+        <p>Knowledge is your greatest investment.</p>
+    </div>
 
-        <section class="welcome">
+</div>
 
-            <h2>Hello, Student! 👋</h2>
+<!-- STATS -->
 
-            <p>
-                Don't just study to pass exams.
-                Understand why you learn,
-                discover real-life applications,
-                and build your future with knowledge.
-            </p>
+<div class="stats">
 
-        </section>
+    <div class="stat-card">
+        <h2>33+</h2>
+        <p>Learning Subjects</p>
+    </div>
 
+    <div class="stat-card">
+        <h2>AI</h2>
+        <p>Smart Learning</p>
+    </div>
 
-        <section class="card">
+    <div class="stat-card">
+        <h2>3</h2>
+        <p>Languages</p>
+    </div>
 
-            <h3>🌐 Choose Your Language</h3>
+    <div class="stat-card">
+        <h2>24/7</h2>
+        <p>Learning Access</p>
+    </div>
 
-            <label for="language">
-                Preferred Language
-            </label>
+</div>
+
+<!-- SUBJECTS -->
+
+<section id="subjects">
+
+    <div class="section-heading">
+        <small>Explore Knowledge</small>
+        <h2>What Do You Want to Learn?</h2>
+        <p>Choose your favourite subject and begin your journey.</p>
+    </div>
+
+    <div class="subject-tools">
+        <input id="searchSubject"
+        type="search"
+        placeholder="🔍 Search subjects..."
+        oninput="filterSubjects()">
+
+        <select id="categoryFilter" onchange="filterSubjects()">
+            <option value="all">All Categories</option>
+            <option value="academic">Academic</option>
+            <option value="technology">Technology</option>
+            <option value="engineering">Engineering</option>
+            <option value="competitive">Competitive Exams</option>
+        </select>
+    </div>
+
+    <div class="subject-grid" id="subjectGrid"></div>
+
+    <p id="noResults" style="display:none;text-align:center;padding:20px;color:#777;">
+        No matching subjects found.
+    </p>
+
+</section>
+
+<!-- AI TUTOR -->
+
+<section class="ai-section" id="ai">
+
+    <div class="section-heading">
+        <small>Meet Your AI Tutor</small>
+        <h2>Learning Made Easier with AI</h2>
+        <p>Ask questions, understand concepts and learn at your own pace.</p>
+    </div>
+
+    <div class="ai-layout">
+
+        <div class="ai-header">
+            <div class="ai-avatar">🤖</div>
+            <div>
+                <h3>Learn With Purpose AI</h3>
+                <p>Your intelligent learning companion</p>
+            </div>
+        </div>
+
+        <div class="ai-content">
+
+            <label for="language">Choose Learning Language</label>
 
             <select id="language">
-
-                <option value="en-IN">
-                    English
-                </option>
-
-                <option value="te-IN">
-                    తెలుగు - Telugu
-                </option>
-
-                <option value="hi-IN">
-                    हिन्दी - Hindi
-                </option>
-
+                <option value="English">English</option>
+                <option value="Telugu">Telugu</option>
+                <option value="Hindi">Hindi</option>
             </select>
 
-        </section>
+            <label for="selectedSubject">Your Subject</label>
 
+            <input id="selectedSubject"
+            placeholder="Select a subject from above"
+            readonly
+            style="width:100%;padding:13px;border:1px solid #e3e4ef;border-radius:10px;">
 
-        <section class="card">
+            <label for="question">What would you like to learn today?</label>
 
-            <h3>🎙️ Ask Your Learning Guide</h3>
+            <textarea id="question" rows="3"
+            placeholder="Type your question here..."></textarea>
 
-            <div class="mic-area">
+            <div class="chat-history" id="chatHistory" aria-live="polite">
+                <div class="message ai-message">
+                    👋 Hello, Student!
 
-                <button
-                    id="micButton"
-                    class="mic-button">
+                    Welcome to Learn With Purpose.
 
-                    🎤
-
-                </button>
-
-                <p>
-                    Tap the microphone and ask your question
-                </p>
-
+                    Select your subject and ask me anything.
+                    Let's make learning simple and interesting!
+                </div>
             </div>
 
-            <label for="question">
-                Type or edit your question
-            </label>
-
-            <textarea
-                id="question"
-                rows="4"
-                placeholder="Example: Why should I learn mathematics?">
-            </textarea>
-
-            <button
-                id="sendButton"
-                class="primary-button">
-
-                Ask Your Question →
-
-            </button>
-
-            <button
-                id="speakButton"
-                class="secondary-button">
-
-                🔊 Listen to Answer
-
-            </button>
-
-            <div id="status">
-                Ready to learn!
+            <div class="controls">
+                <button id="sendBtn" onclick="sendQuestion()">➤ Ask AI</button>
+                <button class="secondary-btn" onclick="startListening()">🎤 Speak</button>
+                <button class="secondary-btn" onclick="speakAnswer()">🔊 Listen</button>
+                <button class="secondary-btn" onclick="clearChat()">🗑 Clear</button>
             </div>
 
-            <div
-                id="chatHistory"
-                class="history">
+            <p id="status" role="status" aria-live="polite">
+                ● Ready to learn
+            </p>
 
-                Hello! Welcome to your learning guide.
-                What would you like to understand today?
+        </div>
+    </div>
 
-            </div>
+</section>
 
-        </section>
+<!-- PART 1 ENDS HERE -->
+</body>
+</html>
+
+<!-- ================================== -->
+<!-- PART 2: REMAINING CSS -->
+<!-- ================================== -->
+
+<style>
+
+/* FEATURES */
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 20px;
+}
+
+.feature-card {
+    background: white;
+    border: 1px solid #eeeeF7;
+    padding: 25px;
+    border-radius: 16px;
+    transition: .25s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(50,40,120,.09);
+}
+
+.feature-card .icon {
+    font-size: 31px;
+    margin-bottom: 15px;
+}
+
+.feature-card h3 {
+    font-size: 16px;
+    margin-bottom: 9px;
+}
+
+.feature-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+/* MOTIVATION */
+
+.motivation {
+    background: linear-gradient(120deg,#29205f,#765de9);
+    color: white;
+    text-align: center;
+    border-radius: 20px;
+    padding: 45px 20px;
+}
+
+.motivation h2 {
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.motivation p {
+    color: #e5e0ff;
+    font-size: 15px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #15152f;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+footer h2 {
+    color: #a998ff;
+}
+
+footer p {
+    font-size: 12px;
+    color: #c2c1d8;
+    margin-top: 10px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width:750px) {
+
+    nav {
+        display: none;
+        position: absolute;
+        top: 65px;
+        left: 0;
+        width: 100%;
+        background: white;
+        padding: 20px;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    nav.show {
+        display: flex;
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 55px 6%;
+    }
+
+    .hero p {
+        margin: auto;
+    }
+
+    .hero-art {
+        display: none;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .subject-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .subject-tools {
+        flex-direction: column;
+    }
+
+    section {
+        padding: 48px 5%;
+    }
+}
+
+</style>
 
 
-        <section class="card">
+<!-- ================================== -->
+<!-- LEARNING FEATURES -->
+<!-- ================================== -->
 
-            <h3>🚀 Explore Your Interests</h3>
+<section id="features">
 
-            <button class="topic"
-                data-question="Why should I learn mathematics?">
-                Mathematics
-            </button>
+    <div class="section-heading">
 
-            <button class="topic"
-                data-question="What are the applications of physics?">
-                Physics
-            </button>
+        <small>Everything in One Place</small>
 
-            <button class="topic"
-                data-question="How is programming used in real life?">
-                Programming
-            </button>
-
-            <button class="topic"
-                data-question="How does artificial intelligence work?">
-                Artificial Intelligence
-            </button>
-
-        </section>
-
-    </main>
-
-
-    <footer>
+        <h2>Explore Our Learning Features</h2>
 
         <p>
-            Learn Today. Apply Tomorrow.
-            Build Your Future.
+            More than education. A platform for your future.
         </p>
+
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <div class="icon">📚</div>
+            <h3>Study Materials</h3>
+            <p>
+                Access subject-wise learning notes,
+                explanations and resources.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">🤖</div>
+            <h3>AI Learning Assistant</h3>
+            <p>
+                Get explanations and answers
+                to your academic questions.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">📝</div>
+            <h3>Practice & Tests</h3>
+            <p>
+                Test your knowledge and strengthen
+                your understanding.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">🎯</div>
+            <h3>Competitive Exams</h3>
+            <p>
+                Prepare for aptitude, reasoning
+                and government examinations.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">💻</div>
+            <h3>Technical Skills</h3>
+            <p>
+                Explore programming, AI,
+                cybersecurity and modern technologies.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">📊</div>
+            <h3>Learning Progress</h3>
+            <p>
+                Monitor your questions and learning activity.
+            </p>
+
+            <p style="margin-top:12px">
+                Questions asked:
+                <strong id="questionCount">0</strong>
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">🚀</div>
+            <h3>Career Guidance</h3>
+            <p>
+                Discover career pathways,
+                opportunities and future skills.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">🌍</div>
+            <h3>Real-Life Learning</h3>
+            <p>
+                Connect theoretical concepts
+                with practical applications.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================================== -->
+<!-- DAILY MOTIVATION -->
+<!-- ================================== -->
+
+<section>
+
+    <div class="motivation">
+
+        <h2>Believe in Your Potential ✨</h2>
 
         <p>
-            © 2026 Learn With Purpose
+            Every expert was once a beginner.
+            Every achievement starts with a small step.
+
+            Keep learning. Keep growing.
+            Never stop exploring.
         </p>
 
-    </footer>
+    </div>
+
+</section>
 
 
-    <script src="script.js"></script>
+<!-- ================================== -->
+<!-- ABOUT US -->
+<!-- ================================== -->
+
+<section id="about">
+
+    <div class="section-heading">
+
+        <small>Our Vision</small>
+
+        <h2>Why Learn With Purpose?</h2>
+
+        <p>
+            Our mission is to make education understandable,
+            accessible and meaningful for students.
+
+            We aim to connect academic education,
+            artificial intelligence, technology,
+            practical skills and career opportunities.
+
+            We believe every student deserves an opportunity
+            to discover their potential and build a successful future.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ================================== -->
+<!-- FOOTER -->
+<!-- ================================== -->
+
+<footer>
+
+    <h2>Learn With Purpose</h2>
+
+    <p>Learn Today. Innovate Tomorrow.</p>
+
+    <p>
+        Education • Technology • Skills • Opportunities
+    </p>
+
+    <p>
+        © 2026 Learn With Purpose. All Rights Reserved.
+    </p>
+
+</footer>
+
+
+<!-- ================================== -->
+<!-- JAVASCRIPT -->
+<!-- ================================== -->
+
+<script>
+
+// BACKEND URL
+// Replace with your actual Render URL.
+
+const API_BASE = "https://YOUR-RENDER-SERVICE.onrender.com";
+
+
+// ==================================
+// SUBJECT DATABASE - 33 SUBJECTS
+// ==================================
+
+const subjects = [
+
+["Mathematics","📐","academic"],
+["Physics","⚛️","academic"],
+["Chemistry","🧪","academic"],
+["Biology","🧬","academic"],
+["Computer Science","💻","academic"],
+["English","📖","academic"],
+["History","🏛️","academic"],
+["Geography","🌍","academic"],
+["Economics","📈","academic"],
+["Statistics","📊","academic"],
+["Psychology","🧠","academic"],
+["Sociology","👥","academic"],
+["Political Science","⚖️","academic"],
+["Civics","🏛️","academic"],
+["Environmental Science","🌱","academic"],
+["Commerce","💼","academic"],
+["Accountancy","🧾","academic"],
+["Business Studies","🏢","academic"],
+["Agriculture","🌾","academic"],
+["Artificial Intelligence","🤖","technology"],
+["Cybersecurity","🔐","technology"],
+["Data Science","📊","technology"],
+["Electrical Engineering","⚡","engineering"],
+["Electronics Engineering","🔌","engineering"],
+["Mechanical Engineering","⚙️","engineering"],
+["Civil Engineering","🏗️","engineering"],
+["Web Development","🌐","technology"],
+["Cloud Computing","☁️","technology"],
+["Robotics","🦾","technology"],
+["Number System","🔢","competitive"],
+["Logical Reasoning","🧩","competitive"],
+["Quantitative Aptitude","🧮","competitive"],
+["Indian Polity","🇮🇳","competitive"]
+
+];
+
+
+// ==================================
+// DISPLAY SUBJECTS
+// ==================================
+
+function renderSubjects(list) {
+
+    const grid = document.getElementById("subjectGrid");
+
+    grid.innerHTML = "";
+
+    document.getElementById("noResults").style.display =
+        list.length ? "none" : "block";
+
+    list.forEach(subject => {
+
+        const card = document.createElement("div");
+
+        card.className = "subject-card";
+
+        const icon = document.createElement("div");
+
+        icon.className = "subject-icon";
+
+        icon.textContent = subject[1];
+
+        const title = document.createElement("h3");
+
+        title.textContent = subject[0];
+
+        const category = document.createElement("p");
+
+        category.textContent = subject[2].toUpperCase();
+
+        card.append(icon,title,category);
+
+        card.onclick = () => selectSubject(subject[0]);
+
+        grid.appendChild(card);
+
+    });
+
+}
+
+
+// ==================================
+// SEARCH AND FILTER
+// ==================================
+
+function filterSubjects() {
+
+    const search = document.getElementById("searchSubject")
+        .value.toLowerCase().trim();
+
+    const category = document.getElementById("categoryFilter")
+        .value;
+
+    const filtered = subjects.filter(subject => {
+
+        const matchesName =
+            subject[0].toLowerCase().includes(search);
+
+        const matchesCategory =
+            category === "all" || subject[2] === category;
+
+        return matchesName && matchesCategory;
+
+    });
+
+    renderSubjects(filtered);
+
+}
+
+
+// ==================================
+// SUBJECT SELECTION
+// ==================================
+
+function selectSubject(name) {
+
+    document.getElementById("selectedSubject").value = name;
+
+    document.getElementById("question").placeholder =
+        "Ask anything about " + name + "...";
+
+    document.getElementById("status").textContent =
+        name + " selected. Ready to learn!";
+
+    document.getElementById("ai").scrollIntoView({
+        behavior:"smooth"
+    });
+
+}
+
+
+// ==================================
+// CHAT VARIABLES
+// ==================================
+
+let latestAnswer = "";
+
+let questionCount = 0;
+
+
+// ==================================
+// DISPLAY CHAT MESSAGES
+// ==================================
+
+function addMessage(message,type) {
+
+    const history = document.getElementById("chatHistory");
+
+    const div = document.createElement("div");
+
+    div.className = "message " + type;
+
+    div.textContent = message;
+
+    history.appendChild(div);
+
+    history.scrollTop = history.scrollHeight;
+
+}
+
+
+// ==================================
+// ASK AI
+// ==================================
+
+async function sendQuestion() {
+
+    const question = document.getElementById("question")
+        .value.trim();
+
+    const subject = document.getElementById("selectedSubject")
+        .value.trim();
+
+    const language = document.getElementById("language")
+        .value;
+
+    const button = document.getElementById("sendBtn");
+
+    if (!question) {
+
+        alert("Please enter your question.");
+
+        return;
+
+    }
+
+    if (!subject) {
+
+        alert("Please select a subject first.");
+
+        return;
+
+    }
+
+    button.disabled = true;
+
+    addMessage("You: " + question,"user-message");
+
+    document.getElementById("question").value = "";
+
+    document.getElementById("status").textContent =
+        "AI is thinking...";
+
+    try {
+
+        const response = await fetch(API_BASE + "/ask", {
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                question:question,
+
+                subject:subject,
+
+                language:language
+
+            })
+
+        });
+
+        if (!response.ok) {
+
+            throw new Error("HTTP " + response.status);
+
+        }
+
+        const data = await response.json();
+
+        const answer =
+            data.answer ||
+            data.response ||
+            data.message ||
+            data.result;
+
+        if (typeof answer !== "string" || !answer.trim()) {
+
+            throw new Error("Invalid AI response.");
+
+        }
+
+        latestAnswer = answer;
+
+        addMessage("AI Tutor: " + answer,"ai-message");
+
+        questionCount++;
+
+        document.getElementById("questionCount").textContent =
+            questionCount;
+
+        document.getElementById("status").textContent =
+            "✓ Answer received successfully";
+
+    }
+
+    catch(error) {
+
+        console.error("AI Error:",error);
+
+        addMessage(
+            "Sorry! AI is temporarily unavailable. Please check your backend connection.",
+            "ai-message"
+        );
+
+        document.getElementById("status").textContent =
+            "Connection problem. Try again.";
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+// ==================================
+// ENTER KEY TO SEND
+// ==================================
+
+document.getElementById("question").addEventListener(
+    "keydown",event => {
+
+        if(event.key === "Enter" && !event.shiftKey) {
+
+            event.preventDefault();
+
+            sendQuestion();
+
+        }
+
+    }
+);
+
+
+// ==================================
+// VOICE INPUT
+// ==================================
+
+let recognition = null;
+
+function startListening() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if(!SpeechRecognition) {
+
+        alert("Voice input is not supported in this browser.");
+
+        return;
+
+    }
+
+    recognition = new SpeechRecognition();
+
+    const codes = {
+
+        English:"en-IN",
+
+        Telugu:"te-IN",
+
+        Hindi:"hi-IN"
+
+    };
+
+    recognition.lang = codes[
+        document.getElementById("language").value
+    ];
+
+    recognition.onresult = event => {
+
+        document.getElementById("question").value =
+            event.results[0][0].transcript;
+
+    };
+
+    recognition.onerror = event => {
+
+        document.getElementById("status").textContent =
+            "Voice error: " + event.error;
+
+    };
+
+    recognition.start();
+
+    document.getElementById("status").textContent =
+        "Listening...";
+
+}
+
+
+// ==================================
+// TEXT TO SPEECH
+// ==================================
+
+function speakAnswer() {
+
+    if(!latestAnswer) {
+
+        alert("Ask a question first.");
+
+        return;
+
+    }
+
+    if(!("speechSynthesis" in window)) {
+
+        alert("Speech is not supported in this browser.");
+
+        return;
+
+    }
+
+    speechSynthesis.cancel();
+
+    const codes = {
+
+        English:"en-IN",
+
+        Telugu:"te-IN",
+
+        Hindi:"hi-IN"
+
+    };
+
+    const speech =
+        new SpeechSynthesisUtterance(latestAnswer);
+
+    speech.lang = codes[
+        document.getElementById("language").value
+    ];
+
+    speech.rate = 0.9;
+
+    speechSynthesis.speak(speech);
+
+}
+
+
+// ==================================
+// CLEAR CHAT
+// ==================================
+
+function clearChat() {
+
+    document.getElementById("chatHistory").innerHTML = "";
+
+    latestAnswer = "";
+
+    if ("speechSynthesis" in window) {
+
+        speechSynthesis.cancel();
+
+    }
+
+    document.getElementById("status").textContent =
+        "Start a new learning session!";
+
+}
+
+
+// ==================================
+// MOBILE MENU
+// ==================================
+
+function toggleMenu() {
+
+    document.getElementById("navigation")
+        .classList.toggle("show");
+
+}
+
+
+document.querySelectorAll("nav a").forEach(link => {
+
+    link.addEventListener("click",() => {
+
+        document.getElementById("navigation")
+            .classList.remove("show");
+
+    });
+
+});
+
+
+// ==================================
+// INITIALIZE WEBSITE
+// ==================================
+
+renderSubjects(subjects);
+
+</script>
 
 </body>
-
 </html>
