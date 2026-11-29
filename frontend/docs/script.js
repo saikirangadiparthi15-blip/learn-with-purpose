@@ -1,10 +1,11 @@
 
 /* =====================================================
    LEARN WITH PURPOSE
-   COMPLETE SCRIPT.JS — PART 1 OF 2
+   DUAL MODE JAVASCRIPT
+   PART 1 OF 2
 ===================================================== */
 
-// 1. BACKEND CONFIGURATION
+// 1. BACKEND URL
 
 const API_BASE = "https://learn-with-purpose-2.onrender.com";
 
@@ -48,7 +49,7 @@ const subjects = [
 ];
 
 
-// 3. GET HTML ELEMENTS
+// 3. HTML ELEMENTS
 
 const subjectGrid = document.getElementById("subjectGrid");
 const searchSubject = document.getElementById("searchSubject");
@@ -62,17 +63,17 @@ const sendBtn = document.getElementById("sendBtn");
 const statusElement = document.getElementById("status");
 
 
-// 4. LANGUAGE SUPPORT
+// 4. LANGUAGE
 
 function getSelectedLanguage() {
 
-    const languageElement =
+    const element =
         document.getElementById("language") ||
         document.getElementById("languageSelect");
 
-    if (!languageElement) return "en-IN";
+    if (!element) return "en-IN";
 
-    const value = languageElement.value.toLowerCase();
+    const value = element.value.toLowerCase();
 
     if (value.includes("telugu") || value === "te" || value === "te-in") {
         return "te-IN";
@@ -86,45 +87,56 @@ function getSelectedLanguage() {
 }
 
 
-// 5. RENDER SUBJECTS
+// 5. SELECTED SUBJECT
 
-function renderSubjects(subjectList) {
+function getCurrentSubject() {
+
+    if (selectedSubject && selectedSubject.value.trim()) {
+        return selectedSubject.value.trim();
+    }
+
+    return "General Learning";
+}
+
+
+// 6. RENDER SUBJECTS
+
+function renderSubjects(list) {
 
     if (!subjectGrid) return;
 
     subjectGrid.replaceChildren();
 
-    if (subjectList.length === 0) {
+    if (!list.length) {
 
-        const message = document.createElement("p");
-        message.textContent = "No subjects found.";
+        const empty = document.createElement("p");
+        empty.textContent = "No subjects found.";
 
-        subjectGrid.appendChild(message);
+        subjectGrid.appendChild(empty);
         return;
     }
 
-    subjectList.forEach(subject => {
+    list.forEach(subject => {
 
-        const card = document.createElement("div");
+        const card = document.createElement("button");
 
+        card.type = "button";
         card.className = "subject-card";
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
         card.setAttribute("aria-label", "Select " + subject.name);
 
-        const icon = document.createElement("div");
+        const icon = document.createElement("span");
         icon.className = "subject-icon";
         icon.textContent = subject.icon;
 
-        const name = document.createElement("h3");
-        name.textContent = subject.name;
+        const title = document.createElement("strong");
+        title.textContent = subject.name;
 
-        const category = document.createElement("p");
+        const category = document.createElement("small");
         category.textContent = subject.category;
 
-        card.append(icon, name, category);
+        card.append(icon, title, category);
 
-        function selectThisSubject() {
+        card.addEventListener("click", () => {
 
             if (selectedSubject) {
                 selectedSubject.value = subject.name;
@@ -136,16 +148,6 @@ function renderSubjects(subjectList) {
             card.classList.add("active");
 
             if (questionInput) questionInput.focus();
-        }
-
-        card.addEventListener("click", selectThisSubject);
-
-        card.addEventListener("keydown", event => {
-
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                selectThisSubject();
-            }
         });
 
         subjectGrid.appendChild(card);
@@ -153,23 +155,23 @@ function renderSubjects(subjectList) {
 }
 
 
-// 6. CATEGORY FILTER
+// 7. CATEGORY FILTER
 
 function setupCategoryFilter() {
 
     if (!categoryFilter) return;
 
-    const categories = [
-        ...new Set(subjects.map(item => item.category))
-    ];
+    const categories = [...new Set(
+        subjects.map(subject => subject.category)
+    )];
 
     categoryFilter.replaceChildren();
 
-    const allOption = document.createElement("option");
-    allOption.value = "all";
-    allOption.textContent = "All Categories";
+    const all = document.createElement("option");
+    all.value = "all";
+    all.textContent = "All Categories";
 
-    categoryFilter.appendChild(allOption);
+    categoryFilter.appendChild(all);
 
     categories.forEach(category => {
 
@@ -183,11 +185,11 @@ function setupCategoryFilter() {
 }
 
 
-// 7. FILTER SUBJECTS
+// 8. FILTER SUBJECTS
 
 function filterSubjects() {
 
-    const searchText = searchSubject
+    const search = searchSubject
         ? searchSubject.value.toLowerCase().trim()
         : "";
 
@@ -197,47 +199,74 @@ function filterSubjects() {
 
     const filtered = subjects.filter(subject => {
 
-        const matchesSearch =
-            subject.name.toLowerCase().includes(searchText);
-
-        const matchesCategory =
-            category === "all" || subject.category === category;
-
-        return matchesSearch && matchesCategory;
+        return (
+            subject.name.toLowerCase().includes(search) &&
+            (category === "all" || subject.category === category)
+        );
     });
 
     renderSubjects(filtered);
 }
 
 
-// 8. DISPLAY CHAT MESSAGES
+// 9. CHAT MESSAGE
 
-function addMessage(message, sender) {
+function addMessage(message, sender, mode = "") {
 
     if (!chatHistory) return null;
 
-    const messageBox = document.createElement("div");
+    const box = document.createElement("div");
 
-    messageBox.className =
+    box.className =
         sender === "user" ? "user-message" : "ai-message";
 
     const content = document.createElement("div");
-
     content.className = "message-content";
+
     content.textContent = String(message);
     content.style.whiteSpace = "pre-wrap";
-    content.style.overflowWrap = "anywhere";
 
-    messageBox.appendChild(content);
-    chatHistory.appendChild(messageBox);
+    box.appendChild(content);
 
+    if (mode) {
+
+        const tag = document.createElement("small");
+
+        tag.className = "mode-label";
+        tag.textContent =
+            mode === "AI" ? "OpenAI AI response" : "Basic learning response";
+
+        box.appendChild(tag);
+    }
+
+    chatHistory.appendChild(box);
     chatHistory.scrollTop = chatHistory.scrollHeight;
 
-    return messageBox;
+    return box;
 }
 
 
-// 9. SEND QUESTION TO AI BACKEND
+// 10. UPDATE MODE STATUS
+
+function updateMode(mode) {
+
+    const modeElement = document.getElementById("modeStatus");
+
+    if (modeElement) {
+
+        modeElement.textContent =
+            mode === "AI"
+                ? "AI Mode Active"
+                : "Basic Mode Active";
+
+        modeElement.className =
+            "mode-status " +
+            (mode === "AI" ? "mode-ai" : "mode-basic");
+    }
+}
+
+
+// 11. SEND QUESTION
 
 async function sendQuestion() {
 
@@ -245,29 +274,25 @@ async function sendQuestion() {
 
     const question = questionInput.value.trim();
 
-    const subject = selectedSubject
-        ? selectedSubject.value.trim()
-        : "General Learning";
-
-    const language = getSelectedLanguage();
-
     if (!question) {
         alert("Please enter your question.");
-        questionInput.focus();
         return;
     }
+
+    const subject = getCurrentSubject();
+    const language = getSelectedLanguage();
+
+    addMessage(question, "user");
+
+    questionInput.value = "";
 
     if (sendBtn) {
         sendBtn.disabled = true;
         sendBtn.textContent = "Thinking...";
     }
 
-    addMessage(question, "user");
-
-    questionInput.value = "";
-
-    const loadingMessage = addMessage(
-        "AI is preparing your answer...",
+    const loading = addMessage(
+        "Preparing your learning response...",
         "ai"
     );
 
@@ -282,64 +307,59 @@ async function sendQuestion() {
             },
 
             body: JSON.stringify({
-                question: question,
-                subject: subject,
-                language: language
+                question,
+                subject,
+                language
             })
         });
 
-        let data;
-
-        try {
-            data = await response.json();
-        } catch {
-            throw new Error("The server returned an invalid response.");
-        }
+        const data = await response.json();
 
         if (!response.ok) {
-
-            const errorMessage =
-                data.detail ||
-                data.message ||
-                `Server error (${response.status})`;
-
-            throw new Error(errorMessage);
+            throw new Error(data.detail || "Backend error");
         }
 
-        const answer =
-            data.answer ||
-            data.response ||
-            data.message ||
-            data.result;
+        const answer = data.answer || data.response;
 
         if (!answer) {
-            throw new Error("The AI did not return an answer.");
+            throw new Error("No answer received.");
         }
 
-        if (loadingMessage) {
+        if (loading) {
 
-            loadingMessage.querySelector(".message-content").textContent =
-                String(answer);
+            loading.querySelector(".message-content").textContent =
+                answer;
+
+            const label = document.createElement("small");
+
+            label.className = "mode-label";
+            label.textContent =
+                data.mode === "AI"
+                    ? "OpenAI AI response"
+                    : "Basic learning response";
+
+            loading.appendChild(label);
         }
+
+        updateMode(data.mode || "BASIC");
 
         if (statusElement) {
-            statusElement.textContent = "AI response received";
+            statusElement.textContent = "Response received";
         }
 
     } catch (error) {
 
-        console.error("AI request error:", error);
+        console.error("Question error:", error);
 
-        if (loadingMessage) {
+        if (loading) {
 
-            loadingMessage.querySelector(".message-content").textContent =
-                "Sorry! AI is temporarily unavailable.\n\n" +
-                "Reason: " + error.message +
-                "\n\nPlease check your backend deployment and API configuration.";
+            loading.querySelector(".message-content").textContent =
+                "Unable to connect to the learning service.\n\n" +
+                "Please check your internet connection and try again.";
         }
 
         if (statusElement) {
-            statusElement.textContent = "AI service unavailable";
+            statusElement.textContent = "Connection problem";
         }
 
     } finally {
@@ -353,7 +373,13 @@ async function sendQuestion() {
     }
 }
 
-// 10. CLEAR CHAT
+/* =====================================================
+   LEARN WITH PURPOSE
+   DUAL MODE JAVASCRIPT
+   PART 2 OF 2
+===================================================== */
+
+// 12. CLEAR CHAT
 
 function clearChat() {
 
@@ -362,13 +388,78 @@ function clearChat() {
     chatHistory.replaceChildren();
 
     addMessage(
-        "Welcome to Learn With Purpose! Ask me anything about your studies.",
+        "Welcome to Learn With Purpose! 🎓\n\n" +
+        "Choose a subject and ask your learning question.",
         "ai"
     );
+
+    updateMode("BASIC");
 }
 
 
-// 11. VOICE INPUT
+// 13. BACKEND HEALTH CHECK
+
+async function checkBackend() {
+
+    try {
+
+        const response = await fetch(`${API_BASE}/health`);
+
+        if (!response.ok) {
+            throw new Error("Backend unavailable");
+        }
+
+        const data = await response.json();
+
+        if (statusElement) {
+            statusElement.textContent = "Backend connected";
+        }
+
+        console.log("Backend:", data);
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Backend check:", error);
+
+        if (statusElement) {
+            statusElement.textContent = "Backend unavailable";
+        }
+
+        return false;
+    }
+}
+
+
+// 14. CHECK AI STATUS
+
+async function checkAIStatus() {
+
+    try {
+
+        const response = await fetch(`${API_BASE}/ai-status`);
+
+        if (!response.ok) {
+            throw new Error("AI status unavailable");
+        }
+
+        const data = await response.json();
+
+        console.log("AI status:", data);
+
+        return data;
+
+    } catch (error) {
+
+        console.error("AI status error:", error);
+
+        return null;
+    }
+}
+
+
+// 15. VOICE INPUT
 
 function startVoiceInput() {
 
@@ -377,7 +468,7 @@ function startVoiceInput() {
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-        alert("Voice recognition is not supported in this browser.");
+        alert("Voice input is not supported in this browser.");
         return;
     }
 
@@ -387,36 +478,30 @@ function startVoiceInput() {
     recognition.continuous = false;
     recognition.interimResults = false;
 
-    recognition.onstart = function () {
+    recognition.onstart = () => {
 
         if (statusElement) {
             statusElement.textContent = "Listening...";
         }
     };
 
-    recognition.onresult = function (event) {
+    recognition.onresult = event => {
 
-        const transcript = event.results[0][0].transcript;
+        questionInput.value =
+            event.results[0][0].transcript;
 
-        if (questionInput) {
-            questionInput.value = transcript;
-        }
-
-        if (statusElement) {
-            statusElement.textContent = "Voice input received";
-        }
     };
 
-    recognition.onerror = function (event) {
+    recognition.onerror = event => {
 
-        console.error("Voice recognition error:", event.error);
+        console.error("Voice error:", event.error);
 
         if (statusElement) {
             statusElement.textContent = "Voice input failed";
         }
     };
 
-    recognition.onend = function () {
+    recognition.onend = () => {
 
         if (statusElement) {
             statusElement.textContent = "Ready";
@@ -427,12 +512,12 @@ function startVoiceInput() {
 }
 
 
-// 12. TEXT TO SPEECH
+// 16. TEXT TO SPEECH
 
 function speakText(text) {
 
-    if (!("speechSynthesis" in window)) {
-        alert("Text-to-speech is not supported.");
+    if (!window.speechSynthesis) {
+        alert("Speech is not supported.");
         return;
     }
 
@@ -442,87 +527,34 @@ function speakText(text) {
 
     speech.lang = getSelectedLanguage();
     speech.rate = 0.9;
-    speech.pitch = 1;
 
     window.speechSynthesis.speak(speech);
 }
 
 
-// 13. MOBILE MENU
+// 17. STOP SPEECH
+
+function stopSpeech() {
+
+    if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+
+// 18. MOBILE MENU
 
 function toggleMenu() {
 
     const menu = document.getElementById("mobileMenu");
 
-    if (!menu) return;
-
-    menu.classList.toggle("active");
-}
-
-
-// 14. CHECK BACKEND CONNECTION
-
-async function checkBackend() {
-
-    if (statusElement) {
-        statusElement.textContent = "Checking backend...";
-    }
-
-    try {
-
-        const response = await fetch(`${API_BASE}/health`);
-
-        if (!response.ok) {
-            throw new Error("Backend returned " + response.status);
-        }
-
-        const data = await response.json();
-
-        console.log("Backend health:", data);
-
-        if (statusElement) {
-            statusElement.textContent = "Backend connected";
-        }
-
-        return true;
-
-    } catch (error) {
-
-        console.error("Backend connection error:", error);
-
-        if (statusElement) {
-            statusElement.textContent = "Backend connection failed";
-        }
-
-        return false;
+    if (menu) {
+        menu.classList.toggle("active");
     }
 }
 
 
-// 15. CHECK AI CONFIGURATION
-
-async function checkAIStatus() {
-
-    try {
-
-        const response = await fetch(`${API_BASE}/ai-status`);
-
-        const data = await response.json();
-
-        console.log("AI status:", data);
-
-        return data;
-
-    } catch (error) {
-
-        console.error("AI status check failed:", error);
-
-        return null;
-    }
-}
-
-
-// 16. INITIALIZE WEBSITE
+// 19. INITIALIZE APPLICATION
 
 function initializeLearnWithPurpose() {
 
@@ -554,35 +586,35 @@ function initializeLearnWithPurpose() {
         });
     }
 
-    checkBackend();
-    checkAIStatus();
-
     if (chatHistory && chatHistory.children.length === 0) {
 
         addMessage(
             "Welcome to Learn With Purpose! 🎓\n\n" +
-            "Your learning journey starts here.\n" +
-            "Select a subject and ask your question.",
+            "Your personal learning space is ready.",
             "ai"
         );
     }
 
-    console.log("Learn With Purpose initialized successfully.");
+    checkBackend();
+    checkAIStatus();
+
+    console.log("Learn With Purpose is ready.");
 }
 
 
-// 17. GLOBAL FUNCTIONS FOR HTML BUTTONS
+// 20. GLOBAL FUNCTIONS
 
 window.sendQuestion = sendQuestion;
 window.clearChat = clearChat;
 window.startVoiceInput = startVoiceInput;
 window.speakText = speakText;
+window.stopSpeech = stopSpeech;
 window.toggleMenu = toggleMenu;
 window.checkBackend = checkBackend;
 window.checkAIStatus = checkAIStatus;
 
 
-// 18. START APPLICATION
+// 21. START APPLICATION
 
 if (document.readyState === "loading") {
 
