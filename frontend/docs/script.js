@@ -1,730 +1,477 @@
 
-/* =========================================================
+/* =====================================================
    LEARN WITH PURPOSE
-   Voice-First Educational Guidance Platform
-   PART 1: CONFIGURATION, SUBJECTS AND HELPER FUNCTIONS
-   ========================================================= */
+   SCRIPT.JS - PART 1 OF 2
+   ===================================================== */
 
-// 1. HTML ELEMENTS
+/* 1. BACKEND CONFIGURATION */
 
-const language = document.getElementById("language");
-const micButton = document.getElementById("micButton");
-const sendButton = document.getElementById("sendButton");
-const speakButton = document.getElementById("speakButton");
-const question = document.getElementById("question");
-const status = document.getElementById("status");
-const chatHistory = document.getElementById("chatHistory");
+// Replace with your actual Render backend URL.
+const API_BASE = "https://YOUR-RENDER-SERVICE.onrender.com";
 
-// 2. BACKEND API URL
 
-const API_URL = "https://learn-with-purpose-2.onrender.com/ask";
-
-let lastAnswer = "";
-
-// 3. ALL 33 SUBJECTS
+/* 2. ALL 33 SUBJECTS */
 
 const subjects = [
-    {
-        name: "Mathematics",
-        keywords: ["math", "mathematics", "addition", "subtraction", "multiplication", "division", "algebra", "geometry", "calculus"],
-        why: "Mathematics develops logical thinking and problem-solving skills.",
-        uses: "Banking, shopping, construction, engineering, science and technology.",
-        learn: "Start with arithmetic, understand formulas and solve practical problems."
-    },
-    {
-        name: "Physics",
-        keywords: ["physics", "force", "motion", "energy", "gravity", "electricity", "light", "sound"],
-        why: "Physics helps us understand how the natural world works.",
-        uses: "Vehicles, electricity, mobile phones, satellites and machines.",
-        learn: "Understand concepts through experiments and real-life examples."
-    },
-    {
-        name: "Chemistry",
-        keywords: ["chemistry", "chemical", "atom", "molecule", "reaction", "acid", "base"],
-        why: "Chemistry explains the materials and substances around us.",
-        uses: "Medicines, food production, agriculture, batteries and industries.",
-        learn: "Understand atoms, elements, compounds and chemical reactions."
-    },
-    {
-        name: "Biology",
-        keywords: ["biology", "human body", "plants", "animals", "cell", "living things"],
-        why: "Biology helps us understand living organisms.",
-        uses: "Medicine, healthcare, farming, biotechnology and environmental protection.",
-        learn: "Study cells, organs, plants, animals and ecosystems."
-    },
-    {
-        name: "Computer Science",
-        keywords: ["computer science", "computer", "programming", "coding", "software", "algorithm"],
-        why: "Computer Science teaches us how computers solve problems.",
-        uses: "Software, websites, applications, automation and artificial intelligence.",
-        learn: "Start with programming basics, algorithms and problem-solving."
-    },
-    {
-        name: "English",
-        keywords: ["english", "grammar", "speaking", "writing", "communication", "vocabulary"],
-        why: "English helps us communicate ideas clearly.",
-        uses: "Education, interviews, workplaces, business and international communication.",
-        learn: "Practice grammar, reading, writing, listening and speaking daily."
-    },
-    {
-        name: "History",
-        keywords: ["history", "historical", "past", "freedom struggle", "civilization"],
-        why: "History helps us understand past events and human development.",
-        uses: "Cultures, societies, governments and historical decisions.",
-        learn: "Study events chronologically and understand their causes and results."
-    },
-    {
-        name: "Geography",
-        keywords: ["geography", "earth", "continents", "oceans", "climate", "maps"],
-        why: "Geography helps us understand the Earth and its environments.",
-        uses: "Agriculture, transport, weather forecasting, urban planning and disaster management.",
-        learn: "Study maps, locations, climate, landforms and natural resources."
-    },
-    {
-        name: "Economics",
-        keywords: ["economics", "economy", "demand", "supply", "money", "inflation"],
-        why: "Economics explains how people use limited resources.",
-        uses: "Banking, business, government planning and financial decisions.",
-        learn: "Understand demand, supply, production, markets and money."
-    },
-    {
-        name: "Statistics",
-        keywords: ["statistics", "data", "mean", "median", "mode", "probability"],
-        why: "Statistics helps us understand information using numbers.",
-        uses: "Research, business, healthcare, sports and artificial intelligence.",
-        learn: "Practice data collection, averages, graphs and probability."
-    },
-    {
-        name: "Psychology",
-        keywords: ["psychology", "human behavior", "mind", "memory", "emotions"],
-        why: "Psychology helps us understand human thoughts, feelings and behaviour.",
-        uses: "Education, counselling, workplaces and research.",
-        learn: "Study memory, learning, emotions and human behaviour."
-    },
-    {
-        name: "Sociology",
-        keywords: ["sociology", "society", "social", "culture", "community"],
-        why: "Sociology explains how people interact in society.",
-        uses: "Social research, education, public policy and community development.",
-        learn: "Study families, communities, cultures and social institutions."
-    },
-    {
-        name: "Political Science",
-        keywords: ["political science", "politics", "government", "democracy", "election"],
-        why: "Political Science helps us understand governments and political systems.",
-        uses: "Public administration, law, policy-making and international relations.",
-        learn: "Understand government systems, elections, constitutions and political ideas."
-    },
-    {
-        name: "Civics",
-        keywords: ["civics", "citizen", "citizenship", "rights", "duties"],
-        why: "Civics teaches us about citizens, rights and responsibilities.",
-        uses: "Responsible participation in society and democracy.",
-        learn: "Study fundamental rights, duties, laws and public institutions."
-    },
-    {
-        name: "Environmental Science",
-        keywords: ["environment", "environmental science", "pollution", "ecosystem", "climate change"],
-        why: "Environmental Science helps us understand and protect nature.",
-        uses: "Waste management, conservation, pollution control and sustainability.",
-        learn: "Study ecosystems, biodiversity, pollution and conservation."
-    },
-    {
-        name: "Commerce",
-        keywords: ["commerce", "trade", "business", "buying", "selling"],
-        why: "Commerce explains how goods and services move between people and businesses.",
-        uses: "Trade, banking, marketing, transport and business management.",
-        learn: "Understand trade, markets, business activities and financial systems."
-    },
-    {
-        name: "Accountancy",
-        keywords: ["accountancy", "accounting", "accounts", "balance sheet", "profit", "loss"],
-        why: "Accountancy teaches us to record and understand financial transactions.",
-        uses: "Companies, banks, shops, government offices and personal finance.",
-        learn: "Practice journal entries, ledgers, trial balances and financial statements."
-    },
-    {
-        name: "Business Studies",
-        keywords: ["business studies", "management", "entrepreneur", "entrepreneurship"],
-        why: "Business Studies explains how organisations are created and managed.",
-        uses: "Startups, companies, marketing and business management.",
-        learn: "Study planning, organising, leadership, marketing and business operations."
-    },
-    {
-        name: "Agriculture",
-        keywords: ["agriculture", "farming", "crops", "soil", "irrigation"],
-        why: "Agriculture teaches us how food and useful crops are produced.",
-        uses: "Farming, food production, irrigation and agricultural technology.",
-        learn: "Understand soil, seeds, crop production, irrigation and modern farming."
-    },
-    {
-        name: "Artificial Intelligence",
-        keywords: ["artificial intelligence", "ai", "machine learning", "generative ai", "chatgpt"],
-        why: "Artificial Intelligence teaches computers to perform tasks requiring human-like intelligence.",
-        uses: "Education, healthcare, banking, robotics and language tools.",
-        learn: "Start with AI basics, Python, data and machine learning."
-    },
-    {
-        name: "Cybersecurity",
-        keywords: ["cybersecurity", "cyber security", "hacking", "online safety", "network security"],
-        why: "Cybersecurity teaches us how to protect computers, networks and information.",
-        uses: "Banks, companies, government systems and online services.",
-        learn: "Study computer networks, operating systems and safe security practices."
-    },
-    {
-        name: "Data Science",
-        keywords: ["data science", "data analysis", "data scientist", "big data"],
-        why: "Data Science helps us find useful information from large amounts of data.",
-        uses: "Business decisions, healthcare, research and technology.",
-        learn: "Learn Python, statistics, data analysis and data visualisation."
-    },
-    {
-        name: "Electrical Engineering",
-        keywords: ["electrical engineering", "electrical", "circuits", "power systems"],
-        why: "Electrical Engineering teaches us how electrical energy is generated and used.",
-        uses: "Power stations, buildings, motors and electrical equipment.",
-        learn: "Study circuits, voltage, current, power and electrical machines."
-    },
-    {
-        name: "Electronics Engineering",
-        keywords: ["electronics engineering", "electronics", "transistor", "semiconductor", "microcontroller"],
-        why: "Electronics Engineering explains how electronic devices and circuits work.",
-        uses: "Mobile phones, computers, communication systems and embedded devices.",
-        learn: "Study electronic components, circuits, digital systems and microcontrollers."
-    },
-    {
-        name: "Mechanical Engineering",
-        keywords: ["mechanical engineering", "mechanical", "machines", "engine", "thermodynamics"],
-        why: "Mechanical Engineering teaches us how machines and mechanical systems work.",
-        uses: "Vehicles, manufacturing, robotics and industrial machines.",
-        learn: "Study mechanics, thermodynamics, materials and machine design."
-    },
-    {
-        name: "Civil Engineering",
-        keywords: ["civil engineering", "civil", "buildings", "bridges", "construction"],
-        why: "Civil Engineering teaches us how infrastructure is planned and constructed.",
-        uses: "Roads, bridges, buildings, dams and water systems.",
-        learn: "Study engineering drawing, construction materials, structures and surveying."
-    },
-    {
-        name: "Web Development",
-        keywords: ["web development", "website", "html", "css", "javascript", "frontend", "backend"],
-        why: "Web Development teaches us how to create websites and web applications.",
-        uses: "Online shopping, education platforms, business websites and web services.",
-        learn: "Start with HTML, CSS and JavaScript, then learn backend development."
-    },
-    {
-        name: "Cloud Computing",
-        keywords: ["cloud computing", "cloud", "aws", "azure", "server", "hosting"],
-        why: "Cloud Computing teaches us how computing services are provided over the internet.",
-        uses: "Online storage, websites, applications and business systems.",
-        learn: "Understand servers, storage, networking and cloud platforms."
-    },
-    {
-        name: "Robotics",
-        keywords: ["robotics", "robot", "automation", "sensors", "actuators"],
-        why: "Robotics combines engineering and programming to create machines.",
-        uses: "Factories, healthcare, agriculture, research and space exploration.",
-        learn: "Study electronics, programming, sensors and mechanical systems."
-    },
-    {
-        name: "Number System",
-        keywords: ["number system", "binary", "decimal", "octal", "hexadecimal"],
-        why: "Number systems help us represent numbers in different ways.",
-        uses: "Computer memory, digital electronics and programming.",
-        learn: "Practice decimal, binary, octal and hexadecimal conversions."
-    },
-    {
-        name: "Logical Reasoning",
-        keywords: ["logical reasoning", "reasoning", "logic", "puzzles", "patterns"],
-        why: "Logical Reasoning develops clear thinking and problem-solving ability.",
-        uses: "Programming, competitive exams, decision-making and daily life.",
-        learn: "Practice patterns, puzzles, sequences and logical questions."
-    },
-    {
-        name: "Quantitative Aptitude",
-        keywords: ["quantitative aptitude", "aptitude", "percentage", "ratio", "profit and loss"],
-        why: "Quantitative Aptitude develops the ability to solve numerical problems.",
-        uses: "Competitive exams, banking, business and everyday calculations.",
-        learn: "Practice arithmetic, percentages, ratios, averages and time-based problems."
-    },
-    {
-        name: "Indian Polity",
-        keywords: ["indian polity", "indian constitution", "constitution of india", "parliament", "fundamental rights"],
-        why: "Indian Polity helps us understand India's Constitution and government.",
-        uses: "Citizenship, laws, elections and public administration.",
-        learn: "Study the Constitution, Parliament, President, courts and fundamental rights."
-    }
+  { name: "Mathematics", category: "Academic", icon: "📐" },
+  { name: "Physics", category: "Academic", icon: "⚛️" },
+  { name: "Chemistry", category: "Academic", icon: "🧪" },
+  { name: "Biology", category: "Academic", icon: "🧬" },
+  { name: "Computer Science", category: "Technology", icon: "💻" },
+  { name: "English", category: "Languages", icon: "📖" },
+  { name: "History", category: "Humanities", icon: "🏛️" },
+  { name: "Geography", category: "Humanities", icon: "🌍" },
+  { name: "Economics", category: "Commerce", icon: "📊" },
+  { name: "Statistics", category: "Academic", icon: "📈" },
+  { name: "Psychology", category: "Humanities", icon: "🧠" },
+  { name: "Sociology", category: "Humanities", icon: "👥" },
+  { name: "Political Science", category: "Humanities", icon: "⚖️" },
+  { name: "Civics", category: "Humanities", icon: "🏛️" },
+  { name: "Environmental Science", category: "Science", icon: "🌱" },
+  { name: "Commerce", category: "Commerce", icon: "💼" },
+  { name: "Accountancy", category: "Commerce", icon: "🧾" },
+  { name: "Business Studies", category: "Commerce", icon: "📚" },
+  { name: "Agriculture", category: "Science", icon: "🌾" },
+  { name: "Artificial Intelligence", category: "Technology", icon: "🤖" },
+  { name: "Cybersecurity", category: "Technology", icon: "🔐" },
+  { name: "Data Science", category: "Technology", icon: "📊" },
+  { name: "Electrical Engineering", category: "Engineering", icon: "⚡" },
+  { name: "Electronics Engineering", category: "Engineering", icon: "🔌" },
+  { name: "Mechanical Engineering", category: "Engineering", icon: "⚙️" },
+  { name: "Civil Engineering", category: "Engineering", icon: "🏗️" },
+  { name: "Web Development", category: "Technology", icon: "🌐" },
+  { name: "Cloud Computing", category: "Technology", icon: "☁️" },
+  { name: "Robotics", category: "Technology", icon: "🦾" },
+  { name: "Number System", category: "Competitive Exams", icon: "🔢" },
+  { name: "Logical Reasoning", category: "Competitive Exams", icon: "🧩" },
+  { name: "Quantitative Aptitude", category: "Competitive Exams", icon: "📝" },
+  { name: "Indian Polity", category: "Competitive Exams", icon: "🇮🇳" }
 ];
 
-// 4. GET SELECTED LANGUAGE
 
-function getLanguage() {
-    return language?.value || "en-IN";
+/* 3. GET HTML ELEMENTS */
+
+const subjectGrid = document.getElementById("subjectGrid");
+const searchInput = document.getElementById("searchSubject");
+const categoryFilter = document.getElementById("categoryFilter");
+const selectedSubject = document.getElementById("selectedSubject");
+
+const questionInput = document.getElementById("question");
+const chatHistory = document.getElementById("chatHistory");
+const sendButton = document.getElementById("sendBtn");
+const statusElement = document.getElementById("status");
+
+
+/* 4. DISPLAY SUBJECTS */
+
+function renderSubjects(list = subjects) {
+  if (!subjectGrid) return;
+
+  subjectGrid.innerHTML = "";
+
+  const noResults = document.getElementById("noResults");
+
+  if (list.length === 0) {
+    if (noResults) noResults.style.display = "block";
+    return;
+  }
+
+  if (noResults) noResults.style.display = "none";
+
+  list.forEach(subject => {
+    const card = document.createElement("button");
+
+    card.type = "button";
+    card.className = "subject-card";
+
+    card.innerHTML = `
+      <span class="subject-icon">${subject.icon}</span>
+      <span class="subject-name">${subject.name}</span>
+      <span class="subject-category">${subject.category}</span>
+    `;
+
+    card.addEventListener("click", () => {
+      if (selectedSubject) {
+        selectedSubject.value = subject.name;
+      }
+
+      document.querySelectorAll(".subject-card").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      card.classList.add("active");
+
+      const aiSection = document.getElementById("ai");
+
+      if (aiSection) {
+        aiSection.scrollIntoView({ behavior: "smooth" });
+      }
+
+      if (questionInput) {
+        questionInput.focus();
+      }
+    });
+
+    subjectGrid.appendChild(card);
+  });
 }
 
-// 5. DISPLAY MESSAGE
 
-function showMessage(message) {
-    if (chatHistory) {
-        chatHistory.textContent = message;
-    }
+/* 5. SEARCH AND FILTER SUBJECTS */
+
+function filterSubjects() {
+  const searchText = searchInput
+    ? searchInput.value.toLowerCase().trim()
+    : "";
+
+  const selectedCategory = categoryFilter
+    ? categoryFilter.value
+    : "all";
+
+  const filtered = subjects.filter(subject => {
+    const matchesSearch =
+      subject.name.toLowerCase().includes(searchText);
+
+    const matchesCategory =
+      selectedCategory === "all" ||
+      subject.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  renderSubjects(filtered);
 }
 
-// 6. DISPLAY STATUS
-
-function showStatus(message) {
-    if (status) {
-        status.textContent = message;
-    }
+if (searchInput) {
+  searchInput.addEventListener("input", filterSubjects);
 }
 
-// 7. SPEAK ANSWER
+if (categoryFilter) {
+  const categories = [
+    ...new Set(subjects.map(subject => subject.category))
+  ];
 
-function speakText(text) {
-    if (!("speechSynthesis" in window)) {
-        showStatus("Speech output is not supported in this browser.");
-        return;
-    }
+  categories.forEach(category => {
+    const option = document.createElement("option");
 
-    window.speechSynthesis.cancel();
+    option.value = category;
+    option.textContent = category;
 
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = getLanguage();
-    speech.rate = 0.9;
-    speech.pitch = 1;
+    categoryFilter.appendChild(option);
+  });
 
-    window.speechSynthesis.speak(speech);
+  categoryFilter.addEventListener("change", filterSubjects);
 }
 
-// 8. FIND MATCHING SUBJECT
 
-function findSubject(userQuestion) {
-    const searchText = userQuestion.toLowerCase();
+/* 6. DISPLAY CHAT MESSAGES */
 
-    return subjects.find(subject =>
-        subject.keywords.some(keyword =>
-            searchText.includes(keyword.toLowerCase())
-        )
-    ) || null;
+function addMessage(message, sender) {
+  if (!chatHistory) return;
+
+  const messageElement = document.createElement("div");
+
+  messageElement.className =
+    sender === "user" ? "user-message" : "bot-message";
+
+  const label = document.createElement("strong");
+
+  label.textContent =
+    sender === "user" ? "You: " : "Learn With Purpose AI: ";
+
+  const content = document.createElement("span");
+  content.textContent = message;
+
+  messageElement.appendChild(label);
+  messageElement.appendChild(content);
+
+  chatHistory.appendChild(messageElement);
+
+  chatHistory.scrollTop = chatHistory.scrollHeight;
 }
 
-// 9. BACKUP EXPLANATION
 
-function createBackupAnswer(subject) {
-    const labels = {
-        "en-IN": {
-            why: "Why should you learn it?",
-            uses: "Real-life applications",
-            learn: "How to start learning",
-            note: "AI is temporarily unavailable. This is a saved backup explanation."
-        },
-        "te-IN": {
-            why: "దీన్ని ఎందుకు నేర్చుకోవాలి?",
-            uses: "నిజ జీవితంలో ఉపయోగాలు",
-            learn: "ఎలా నేర్చుకోవడం ప్రారంభించాలి?",
-            note: "AI ప్రస్తుతం అందుబాటులో లేదు. ఇది సేవ్ చేసిన వివరణ."
-        },
-        "hi-IN": {
-            why: "इसे क्यों सीखना चाहिए?",
-            uses: "वास्तविक जीवन में उपयोग",
-            learn: "सीखना कैसे शुरू करें?",
-            note: "AI अभी उपलब्ध नहीं है। यह सुरक्षित रखा गया स्पष्टीकरण है।"
-        }
-    };
+/* 7. AI TUTOR CONNECTION */
 
-    const words = labels[getLanguage()] || labels["en-IN"];
+async function sendQuestion() {
+  if (!questionInput) return;
 
-    return (
-        "SUBJECT: " + subject.name +
-        "\n\n" + words.why +
-        "\n" + subject.why +
-        "\n\n" + words.uses +
-        "\n" + subject.uses +
-        "\n\n" + words.learn +
-        "\n" + subject.learn +
-        "\n\n" + words.note
+  const question = questionInput.value.trim();
+
+  const subject = selectedSubject
+    ? selectedSubject.value
+    : "General Learning";
+
+  const languageElement = document.getElementById("language");
+
+  const language = languageElement
+    ? languageElement.value
+    : "English";
+
+  if (!question) {
+    alert("Please enter your question first.");
+    questionInput.focus();
+    return;
+  }
+
+  if (API_BASE.includes("YOUR-RENDER-SERVICE")) {
+    addMessage(
+      "Please configure your actual Render backend URL in script.js.",
+      "bot"
     );
-}
+    return;
+  }
 
-/* =========================================================
-   LEARN WITH PURPOSE
-   PART 2: BACKEND, AI, VOICE AND EVENT HANDLERS
-   ========================================================= */
+  addMessage(question, "user");
+  questionInput.value = "";
 
-// 10. ASK QUESTION TO BACKEND
+  if (sendButton) {
+    sendButton.disabled = true;
+    sendButton.textContent = "Thinking...";
+  }
 
-async function askQuestion() {
+  if (statusElement) {
+    statusElement.textContent = "Connecting to AI...";
+  }
 
-    if (!question) return;
+  try {
+    const response = await fetch(`${API_BASE}/ask`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: question,
+        subject: subject,
+        language: language
+      })
+    });
 
-    const userQuestion = question.value.trim();
-    const selectedLanguage = getLanguage();
+    const data = await response.json().catch(() => ({}));
 
-    if (!userQuestion) {
-        showMessage("Please enter or speak a question.");
-        showStatus("Waiting for your question.");
-        return;
+    if (!response.ok) {
+      throw new Error(
+        data.detail ||
+        data.message ||
+        `Server error (${response.status})`
+      );
     }
 
-    showMessage(
-        "YOUR QUESTION:\n" + userQuestion +
-        "\n\nThinking... Please wait."
+    const answer =
+      data.answer ||
+      data.response ||
+      data.message ||
+      data.result;
+
+    if (!answer) {
+      throw new Error(
+        "No answer received. Check your backend response format."
+      );
+    }
+
+    addMessage(answer, "bot");
+
+    if (statusElement) {
+      statusElement.textContent = "AI Tutor connected";
+    }
+
+  } catch (error) {
+    console.error("AI Tutor Error:", error);
+
+    addMessage(
+      "AI is temporarily unavailable. Check your internet, Render backend, API configuration and /ask endpoint. Error: " +
+      error.message,
+      "bot"
     );
 
-    showStatus("Connecting to Learn With Purpose AI...");
+    if (statusElement) {
+      statusElement.textContent = "AI temporarily unavailable";
+    }
 
+  } finally {
     if (sendButton) {
-        sendButton.disabled = true;
+      sendButton.disabled = false;
+      sendButton.textContent = "Send";
     }
+  }
+}
 
-    try {
+/* =====================================================
+   LEARN WITH PURPOSE
+   SCRIPT.JS - PART 2 OF 2
+   ===================================================== */
 
-        const response = await fetch(API_URL, {
-            method: "POST",
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+/* 8. SEND BUTTON */
 
-            body: JSON.stringify({
-                question: userQuestion,
-                language: selectedLanguage
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(
-                "Backend error: HTTP " + response.status
-            );
-        }
-
-        const data = await response.json();
-
-        // Accept only an actual AI answer.
-        if (
-            data &&
-            data.status === "success" &&
-            typeof data.answer === "string" &&
-            data.answer.trim() !== ""
-        ) {
-
-            lastAnswer = data.answer.trim();
-
-            showMessage(
-                "YOUR QUESTION:\n" + userQuestion +
-                "\n\nLEARN WITH PURPOSE AI:\n\n" +
-                lastAnswer
-            );
-
-            showStatus("AI answer received successfully.");
-
-            speakText(lastAnswer);
-
-            question.value = "";
-
-        } else {
-
-            throw new Error(
-                data?.message || "Valid AI answer was not received."
-            );
-        }
-
-    } catch (error) {
-
-        console.error("AI connection problem:", error);
-
-        const matchedSubject = findSubject(userQuestion);
-
-        if (matchedSubject) {
-
-            lastAnswer = createBackupAnswer(matchedSubject);
-
-            showMessage(
-                "YOUR QUESTION:\n" + userQuestion +
-                "\n\nBACKUP EXPLANATION:\n\n" +
-                lastAnswer
-            );
-
-            showStatus(
-                "Showing saved subject information. AI connection needs checking."
-            );
-
-            speakText(lastAnswer);
-
-        } else {
-
-            const messages = {
-                "en-IN": "The AI service is temporarily unavailable. Please check your internet connection or try again later.",
-                "te-IN": "AI సేవ ప్రస్తుతం అందుబాటులో లేదు. దయచేసి ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
-                "hi-IN": "AI सेवा अभी उपलब्ध नहीं है। कृपया इंटरनेट कनेक्शन जाँचें और बाद में फिर से प्रयास करें।"
-            };
-
-            lastAnswer =
-                messages[selectedLanguage] || messages["en-IN"];
-
-            showMessage(lastAnswer);
-
-            showStatus("AI connection unavailable.");
-
-            speakText(lastAnswer);
-        }
-
-    } finally {
-
-        if (sendButton) {
-            sendButton.disabled = false;
-        }
-    }
+if (sendButton) {
+  sendButton.addEventListener("click", sendQuestion);
 }
 
 
-// 11. MICROPHONE VOICE INPUT
+/* 9. ENTER KEY TO SEND MESSAGE */
 
-const SpeechRecognition =
+if (questionInput) {
+  questionInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendQuestion();
+    }
+  });
+}
+
+
+/* 10. CLEAR CHAT */
+
+function clearChat() {
+  if (chatHistory) {
+    chatHistory.innerHTML = "";
+  }
+
+  addMessage(
+    "Hello! Welcome to Learn With Purpose. Ask me a question to start learning.",
+    "bot"
+  );
+}
+
+
+/* 11. VOICE INPUT */
+
+function startVoiceInput() {
+  const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-let recognition = null;
-
-if (SpeechRecognition) {
-
-    recognition = new SpeechRecognition();
-
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = function () {
-
-        showStatus("Listening... Please speak your question.");
-
-        if (micButton) {
-            micButton.textContent = "Listening...";
-        }
-    };
-
-    recognition.onresult = function (event) {
-
-        const transcript =
-            event.results[0][0].transcript;
-
-        if (question) {
-            question.value = transcript;
-        }
-
-        showStatus(
-            "Voice captured. Press Send to get your answer."
-        );
-    };
-
-    recognition.onerror = function (event) {
-
-        console.error("Microphone error:", event.error);
-
-        showStatus(
-            "Microphone problem. Please try again or type your question."
-        );
-    };
-
-    recognition.onend = function () {
-
-        if (micButton) {
-            micButton.textContent = "🎤 Speak";
-        }
-    };
-
-} else {
-
-    showStatus(
-        "Voice input is not supported in this browser. You can type your question."
+  if (!SpeechRecognition) {
+    alert(
+      "Voice recognition is not supported in this browser. Try a supported browser."
     );
-}
+    return;
+  }
 
+  const recognition = new SpeechRecognition();
 
-// 12. START MICROPHONE
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
 
-function startListening() {
+  recognition.onstart = () => {
+    if (statusElement) {
+      statusElement.textContent = "Listening...";
+    }
+  };
 
-    if (!recognition) {
+  recognition.onresult = event => {
+    const transcript =
+      event.results[0][0].transcript;
 
-        showStatus(
-            "Please use a browser that supports voice recognition."
-        );
-
-        return;
+    if (questionInput) {
+      questionInput.value = transcript;
     }
 
-    recognition.lang = getLanguage();
-
-    try {
-
-        recognition.start();
-
-    } catch (error) {
-
-        console.error("Recognition start error:", error);
-
-        showStatus(
-            "Microphone is already active. Please try again."
-        );
+    if (statusElement) {
+      statusElement.textContent = "Voice captured";
     }
+  };
+
+  recognition.onerror = () => {
+    if (statusElement) {
+      statusElement.textContent = "Voice input failed";
+    }
+  };
+
+  recognition.start();
 }
 
 
-// 13. SEND BUTTON
+/* 12. TEXT TO SPEECH */
 
-if (sendButton) {
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    alert(
+      "Text-to-speech is not supported in this browser."
+    );
+    return;
+  }
 
-    sendButton.addEventListener("click", function () {
+  const speech = new SpeechSynthesisUtterance(text);
 
-        askQuestion();
+  speech.lang = "en-IN";
+  speech.rate = 0.9;
+  speech.pitch = 1;
 
-    });
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(speech);
 }
 
 
-// 14. ENTER KEY TO SEND QUESTION
+/* 13. MOBILE MENU */
 
-if (question) {
+function toggleMenu() {
+  const mobileMenu =
+    document.getElementById("mobileMenu");
 
-    question.addEventListener("keydown", function (event) {
-
-        if (
-            event.key === "Enter" &&
-            !event.shiftKey
-        ) {
-
-            event.preventDefault();
-
-            askQuestion();
-        }
-
-    });
+  if (mobileMenu) {
+    mobileMenu.classList.toggle("active");
+  }
 }
 
 
-// 15. MICROPHONE BUTTON
+/* 14. BACKEND STATUS CHECK */
 
-if (micButton) {
+async function checkBackend() {
+  if (
+    !API_BASE ||
+    API_BASE.includes("YOUR-RENDER-SERVICE")
+  ) {
+    return;
+  }
 
-    micButton.addEventListener("click", function () {
+  try {
+    const response =
+      await fetch(`${API_BASE}/health`);
 
-        startListening();
+    if (!response.ok) {
+      throw new Error("Backend health check failed");
+    }
 
-    });
+    if (statusElement) {
+      statusElement.textContent =
+        "Backend is online";
+    }
+
+  } catch (error) {
+    console.error("Backend Status:", error);
+
+    if (statusElement) {
+      statusElement.textContent =
+        "Backend is unavailable";
+    }
+  }
 }
 
 
-// 16. SPEAK BUTTON
+/* 15. INITIALIZE WEBSITE */
 
-if (speakButton) {
+document.addEventListener("DOMContentLoaded", () => {
 
-    speakButton.addEventListener("click", function () {
+  // Display all 33 subjects.
+  renderSubjects();
 
-        if (lastAnswer) {
+  // Display welcome message.
+  if (chatHistory && chatHistory.children.length === 0) {
+    addMessage(
+      "Welcome to Learn With Purpose! Select a subject and ask your learning question.",
+      "bot"
+    );
+  }
 
-            speakText(lastAnswer);
-
-        } else {
-
-            showStatus("Please ask a question first.");
-
-        }
-
-    });
-}
-
-
-// 17. SUBJECT BUTTONS
-
-const topicButtons =
-    document.querySelectorAll(".topic");
-
-topicButtons.forEach(function (button) {
-
-    button.addEventListener("click", function () {
-
-        const topicQuestion =
-            button.getAttribute("data-question") ||
-            button.textContent.trim();
-
-        if (question) {
-
-            question.value =
-                "Explain " + topicQuestion +
-                ". Why should students learn it, " +
-                "what are its real-life applications, " +
-                "and how can I start learning it?";
-
-            askQuestion();
-        }
-
-    });
+  // Check backend connection.
+  checkBackend();
 
 });
 
 
-// 18. CHANGE LANGUAGE
-
-if (language) {
-
-    language.addEventListener("change", function () {
-
-        if (recognition) {
-
-            recognition.lang = getLanguage();
-
-        }
-
-        const languageNames = {
-            "en-IN": "English",
-            "te-IN": "Telugu",
-            "hi-IN": "Hindi"
-        };
-
-        showStatus(
-            "Selected language: " +
-            (languageNames[getLanguage()] || "English")
-        );
-
-    });
-
-}
-
-
-// 19. STOP SPEECH WHEN PAGE IS CLOSED
-
-window.addEventListener("beforeunload", function () {
-
-    if ("speechSynthesis" in window) {
-
-        window.speechSynthesis.cancel();
-
-    }
-
-    if (recognition) {
-
-        recognition.abort();
-
-    }
-
-});
-
-
-// 20. WELCOME MESSAGE
-
-showMessage(
-    "Welcome to Learn With Purpose!\n\n" +
-
-    "Choose a subject, type your question, " +
-    "or use the microphone.\n\n" +
-
-    "Learn why subjects matter and how " +
-    "they are used in real life."
-);
-
-showStatus(
-    "Learn With Purpose is ready. " +
-    "Select a language and ask a question."
-);
+/* =====================================================
+   END OF LEARN WITH PURPOSE SCRIPT.JS
+   ===================================================== */
