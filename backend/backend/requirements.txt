@@ -1,16 +1,32 @@
+
 # LEARN WITH PURPOSE
 # Python Backend Dependencies
 
+# Core Backend
 fastapi
 uvicorn[standard]
 pydantic
-python-dotenv
+
+# OpenAI AI Integration
 openai
 httpx
+
+# Environment Configuration
+python-dotenv
+
+# HTTP Requests
 requests
+
+# Database
 sqlalchemy
 alembic
+
+# Authentication and Security
 passlib[bcrypt]
 python-jose[cryptography]
+
+# File Uploads
 python-multipart
+
+# Testing
 pytest
