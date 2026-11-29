@@ -1,0 +1,16 @@
+# LEARN WITH PURPOSE
+# Python Backend Dependencies
+
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+openai
+httpx
+requests
+sqlalchemy
+alembic
+passlib[bcrypt]
+python-jose[cryptography]
+python-multipart
+pytest
