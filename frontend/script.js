@@ -4,7 +4,7 @@
    Voice-First Educational Guidance Platform
    Languages: English, Telugu, Hindi
    ================================================== */
-
+function askQuestion() {
 // 1. CONNECT HTML ELEMENTS
 
 const language = document.getElementById("language");
@@ -570,5 +570,5 @@ const subjects = [
 
     // Start application
     showWelcome();
-
+// Send question
 })();
