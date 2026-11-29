@@ -1,6 +1,7 @@
 
 import os
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,10 +21,10 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("learn_with_purpose")
 
 APP_NAME = "Learn With Purpose"
+VERSION = "3.0.0"
 
-# Read API key from Render environment variables
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini").strip()
 
 client = None
 
@@ -34,30 +35,56 @@ if OPENAI_API_KEY:
         max_retries=2
     )
 else:
-    logger.warning("OPENAI_API_KEY is not configured.")
+    logger.warning("OpenAI API key is missing.")
 
 # ==================================================
-# 2. FASTAPI APPLICATION
+# 2. CORS CONFIGURATION
 # ==================================================
+
+allowed_origins = [
+    "https://saikirangadiparthi15-blip.github.io",
+]
+
+extra_origins = os.getenv("ALLOWED_ORIGINS", "")
+
+if extra_origins:
+    allowed_origins.extend(
+        origin.strip()
+        for origin in extra_origins.split(",")
+        if origin.strip()
+    )
+
+# ==================================================
+# 3. FASTAPI APPLICATION
+# ==================================================
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("%s backend started.", APP_NAME)
+
+    if client:
+        logger.info("OpenAI client configured.")
+    else:
+        logger.warning("AI is not configured.")
+
+    yield
+
+    if client:
+        client.close()
 
 app = FastAPI(
     title=APP_NAME,
-    description="Voice-First Educational Guidance Platform",
-    version="2.1.0"
+    description="AI-powered Educational Guidance Platform",
+    version=VERSION,
+    lifespan=lifespan
 )
-
-# ==================================================
-# 3. CORS CONFIGURATION
-# ==================================================
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://saikirangadiparthi15-blip.github.io"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"]
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # ==================================================
@@ -71,10 +98,15 @@ class Question(BaseModel):
         max_length=2000
     )
 
-    subject: str = "General"
+    subject: str = Field(
+        default="General",
+        max_length=100
+    )
 
-    language: str = "en-IN"
-
+    language: str = Field(
+        default="en-IN",
+        max_length=20
+    )
 
 # ==================================================
 # 5. LANGUAGE SETTINGS
@@ -89,7 +121,6 @@ LANGUAGES = {
     "Hindi": "Hindi"
 }
 
-
 # ==================================================
 # 6. HOME ENDPOINT
 # ==================================================
@@ -99,11 +130,10 @@ def home():
 
     return {
         "project": APP_NAME,
-        "version": "2.1.0",
+        "version": VERSION,
         "status": "running",
-        "message": "Backend is running successfully!"
+        "message": "Backend is working successfully!"
     }
-
 
 # ==================================================
 # 7. HEALTH CHECK
@@ -119,9 +149,8 @@ def health():
         "project": APP_NAME
     }
 
-
 # ==================================================
-# 8. AI CONFIGURATION CHECK
+# 8. AI STATUS
 # ==================================================
 
 @app.get("/ai-status")
@@ -134,20 +163,73 @@ def ai_status():
         "message": (
             "AI configuration detected."
             if client
-            else "OpenAI API key is missing."
+            else "OPENAI_API_KEY is missing."
         )
     }
 
+# ==================================================
+# 9. AI INSTRUCTIONS
+# ==================================================
+
+def create_instructions(subject, language):
+
+    return f"""
+You are Learn With Purpose, an educational AI
+assistant designed to help students learn.
+
+STUDENT SUBJECT:
+{subject}
+
+LANGUAGE:
+Respond in {language}.
+
+YOUR RESPONSIBILITIES:
+
+1. Explain concepts from basic to advanced.
+2. Use simple language for beginners.
+3. Explain every important definition.
+4. Divide difficult topics into smaller steps.
+5. Provide real-life examples.
+6. Include practical applications.
+7. Help students understand, not memorize.
+8. Explain formulas step by step.
+9. Provide practice questions when appropriate.
+10. Encourage independent thinking.
+
+FOR EDUCATIONAL QUESTIONS, USE THIS FORMAT:
+
+1. Introduction
+2. Definition
+3. Explanation
+4. Step-by-step learning
+5. Examples
+6. Real-life applications
+7. Summary
+
+IMPORTANT:
+
+- Answer the actual question.
+- Do not skip important steps.
+- Avoid unnecessary technical words.
+- Use headings and readable formatting.
+- Adapt explanations to the student's level.
+"""
 
 # ==================================================
-# 9. AI QUESTION ENDPOINT
+# 10. AI QUESTION ENDPOINT
 # ==================================================
 
 @app.post("/ask")
 def ask_question(data: Question):
 
+    if client is None:
+        raise HTTPException(
+            status_code=503,
+            detail="AI is not configured. Check OPENAI_API_KEY in Render."
+        )
+
     user_question = data.question.strip()
-    selected_subject = data.subject.strip()
+    selected_subject = data.subject.strip() or "General"
 
     if not user_question:
         raise HTTPException(
@@ -155,58 +237,22 @@ def ask_question(data: Question):
             detail="Please enter a question."
         )
 
-    if client is None:
-        raise HTTPException(
-            status_code=503,
-            detail="OpenAI API key is not configured in Render."
-        )
-
-    selected_language = LANGUAGES.get(
-        data.language,
+    language = LANGUAGES.get(
+        data.language.strip(),
         "simple English"
     )
 
-    instructions = f"""
-You are Learn With Purpose, an educational AI
-assistant designed to guide students.
-
-The student's subject is: {selected_subject}
-
-Your responsibilities:
-
-1. Explain concepts from basic to advanced.
-2. Use simple words suitable for beginners.
-3. Explain why students should learn the topic.
-4. Explain real-life applications.
-5. Give practical examples.
-6. Divide complicated topics into steps.
-7. Explain important definitions.
-8. Give learning guidance.
-9. Avoid unnecessary technical language.
-10. Encourage independent thinking.
-
-For educational questions, use this structure
-when appropriate:
-
-1. Introduction
-2. Definition
-3. Explanation
-4. Step-by-step learning
-5. Real-life applications
-6. Examples
-7. Summary
-
-Respond in {selected_language}.
-
-Always answer the student's actual question.
-"""
+    instructions = create_instructions(
+        selected_subject,
+        language
+    )
 
     try:
 
         logger.info(
-            "AI request received. Subject: %s, Language: %s",
+            "AI request received: subject=%s language=%s",
             selected_subject,
-            data.language
+            language
         )
 
         response = client.responses.create(
@@ -223,8 +269,6 @@ Always answer the student's actual question.
                 detail="AI returned an empty response."
             )
 
-        logger.info("AI answer generated successfully.")
-
         return {
             "status": "success",
             "project": APP_NAME,
@@ -234,72 +278,69 @@ Always answer the student's actual question.
             "answer": answer
         }
 
+    except HTTPException:
+        raise
+
     except APIStatusError as error:
 
-        # Log the real error without exposing the API key
         logger.error(
-            "OpenAI HTTP error: status=%s, request_id=%s, details=%s",
-            error.status_code,
-            error.request_id,
-            str(error)
+            "OpenAI request failed. HTTP status: %s",
+            error.status_code
         )
 
         raise HTTPException(
             status_code=502,
             detail=(
-                f"OpenAI rejected the request "
+                f"OpenAI API request failed "
                 f"(HTTP {error.status_code}). "
-                "Check Render logs."
+                "Check API credits, key and model access."
             )
         )
 
-    except APIConnectionError as error:
+    except APIConnectionError:
 
-        logger.exception("OpenAI connection failed: %s", str(error))
+        logger.exception("OpenAI connection failed.")
 
         raise HTTPException(
             status_code=502,
             detail="Unable to connect to OpenAI. Try again later."
         )
 
-    except APIError as error:
+    except APIError:
 
-        logger.exception("OpenAI API error: %s", str(error))
+        logger.exception("OpenAI API error.")
 
         raise HTTPException(
             status_code=502,
-            detail="OpenAI API error. Check Render logs."
+            detail="OpenAI service error. Check Render logs."
         )
 
-    except HTTPException:
-        raise
+    except Exception:
 
-    except Exception as error:
-
-        logger.exception(
-            "Unexpected backend error: %s",
-            str(error)
-        )
+        logger.exception("Unexpected backend error.")
 
         raise HTTPException(
             status_code=500,
             detail="Unexpected server error. Check Render logs."
         )
 
-
 # ==================================================
-# 10. SERVER STARTUP
+# 11. SERVER INFORMATION
 # ==================================================
 
-@app.on_event("startup")
-def startup_event():
+@app.get("/info")
+def project_info():
 
-    logger.info("%s backend started.", APP_NAME)
-
-    if client:
-        logger.info(
-            "OpenAI client configured. Model: %s",
-            OPENAI_MODEL
-        )
-    else:
-        logger.warning("OpenAI client is not configured.")
+    return {
+        "project": APP_NAME,
+        "version": VERSION,
+        "features": [
+            "AI Educational Assistance",
+            "Subject-Based Learning",
+            "English Language Support",
+            "Telugu Language Support",
+            "Hindi Language Support",
+            "Step-by-Step Explanations",
+            "Real-Life Examples"
+        ]
+    }
