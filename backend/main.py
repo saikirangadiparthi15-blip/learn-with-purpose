@@ -1,196 +1,251 @@
 
 import os
 import logging
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from dotenv import load_dotenv
+from openai import OpenAI, APIError, APIConnectionError, APIStatusError
 
-from openai import (
-    OpenAI,
-    APIError,
-    APIConnectionError,
-    APIStatusError
-)
-
-# --------------------------------
+# ==================================================
 # 1. CONFIGURATION
-# --------------------------------
+# ==================================================
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("learn_with_purpose")
 
-load_dotenv(Path(__file__).with_name(".env"))
+APP_NAME = "Learn With Purpose"
 
-api_key = os.getenv("OPENAI_API_KEY")
-model_name = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 
-client = (
-    OpenAI(
-        api_key=api_key,
-        timeout=30.0,
+# Initialize OpenAI client
+client = None
+
+if OPENAI_API_KEY:
+    client = OpenAI(
+        api_key=OPENAI_API_KEY,
+        timeout=60.0,
         max_retries=2
     )
-    if api_key
-    else None
-)
+else:
+    logger.warning("OPENAI_API_KEY is not configured.")
 
-# --------------------------------
-# 2. CREATE FASTAPI APPLICATION
-# --------------------------------
+# ==================================================
+# 2. FASTAPI APPLICATION
+# ==================================================
 
 app = FastAPI(
-    title="Learn With Purpose",
-    description="Student Learning Guidance Platform",
-    version="1.1.0"
+    title=APP_NAME,
+    description="Voice-First Educational Guidance Platform",
+    version="2.0.0"
 )
 
-# --------------------------------
-# 3. CONNECT FRONTEND
-# --------------------------------
+# ==================================================
+# 3. CORS CONFIGURATION
+# ==================================================
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=False,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"]
 )
 
-# --------------------------------
-# 4. STUDENT QUESTION STRUCTURE
-# --------------------------------
+# ==================================================
+# 4. REQUEST MODEL
+# ==================================================
 
 class Question(BaseModel):
-    question: str = Field(min_length=1, max_length=2000)
+
+    question: str = Field(
+        min_length=1,
+        max_length=2000
+    )
+
     language: str = "en-IN"
 
-# --------------------------------
-# 5. HOME API
-# --------------------------------
+# ==================================================
+# 5. LANGUAGE SETTINGS
+# ==================================================
+
+LANGUAGES = {
+    "en-IN": "simple English",
+    "te-IN": "Telugu",
+    "hi-IN": "Hindi"
+}
+
+# ==================================================
+# 6. HOME ENDPOINT
+# ==================================================
 
 @app.get("/")
 def home():
+
     return {
-        "project": "Learn With Purpose",
+        "project": APP_NAME,
+        "status": "running",
         "message": "Backend is running successfully!"
     }
 
-# --------------------------------
-# 6. HEALTH CHECK
-# --------------------------------
+# ==================================================
+# 7. HEALTH CHECK
+# ==================================================
 
 @app.get("/health")
 def health():
+
     return {
         "status": "healthy",
-        "message": "Server is working correctly"
+        "backend": "online",
+        "ai_configured": client is not None,
+        "project": APP_NAME
     }
 
-# --------------------------------
-# 7. AI QUESTION API
-# --------------------------------
+# ==================================================
+# 8. AI CONFIGURATION CHECK
+# ==================================================
+
+@app.get("/ai-status")
+def ai_status():
+
+    return {
+        "project": APP_NAME,
+        "ai_configured": client is not None,
+        "model": OPENAI_MODEL if client else None,
+        "message": (
+            "AI configuration detected."
+            if client
+            else "OpenAI API key is missing."
+        )
+    }
+
+# ==================================================
+# 9. AI QUESTION ENDPOINT
+# ==================================================
 
 @app.post("/ask")
 def ask_question(data: Question):
 
-    question = data.question.strip()
+    user_question = data.question.strip()
 
-    if not question:
+    if not user_question:
         raise HTTPException(
             status_code=400,
             detail="Please enter a question."
         )
 
+    # Check API key
     if client is None:
         raise HTTPException(
             status_code=503,
-            detail="OpenAI API key is not configured."
+            detail="OpenAI API key is not configured in Render."
         )
 
-    languages = {
-        "en-IN": "simple English",
-        "te-IN": "Telugu",
-        "hi-IN": "Hindi"
-    }
-
-    selected_language = languages.get(
+    # Select language
+    selected_language = LANGUAGES.get(
         data.language,
         "simple English"
     )
 
-    instructions = (
-        "You are Learn With Purpose, a helpful student learning guide. "
-        "Explain topics in simple language. "
-        "Explain why students should learn the topic. "
-        "Connect it with real-life applications. "
-        "Give clear examples and practical learning guidance. "
-        "Use simple words suitable for beginners. "
-        f"Respond in {selected_language}."
-    )
+    # AI instructions
+    instructions = f"""
+You are Learn With Purpose, an educational AI
+assistant designed to guide students.
+
+Your responsibility is to explain educational
+topics clearly and simply.
+
+Follow these instructions:
+
+1. Explain concepts from basic to advanced.
+2. Use simple words suitable for beginners.
+3. Explain why students should learn the topic.
+4. Explain real-life applications.
+5. Give practical examples.
+6. Divide complicated topics into steps.
+7. Explain important definitions.
+8. Give learning guidance.
+9. Avoid unnecessary technical language.
+10. Encourage independent thinking.
+
+For educational questions, use this structure
+when appropriate:
+
+1. Introduction
+2. Definition
+3. Explanation
+4. Step-by-step learning
+5. Real-life applications
+6. Examples
+7. Summary
+
+Respond in {selected_language}.
+
+Always answer the student's actual question.
+"""
 
     try:
 
+        logger.info("Received an educational question.")
+
+        # OpenAI Responses API
         response = client.responses.create(
-            model=model_name,
+            model=OPENAI_MODEL,
             instructions=instructions,
-            input=question
+            input=user_question
         )
 
         answer = response.output_text
 
-        if not answer:
+        if not answer or not answer.strip():
             raise HTTPException(
                 status_code=502,
-                detail="AI returned an empty answer."
+                detail="AI returned an empty response."
             )
 
-        logger.info("AI response generated successfully.")
+        logger.info("AI answer generated successfully.")
 
         return {
             "status": "success",
-            "question": question,
+            "project": APP_NAME,
+            "question": user_question,
             "language": data.language,
             "answer": answer
         }
 
-    except APIStatusError as e:
+    except APIStatusError as error:
 
         logger.error(
-            "OPENAI ERROR: HTTP %s - %s",
-            e.status_code,
-            str(e)
+            "OpenAI HTTP error: %s",
+            error.status_code
         )
 
         raise HTTPException(
             status_code=502,
-            detail="OpenAI rejected the request. Check Render logs."
+            detail=(
+                "OpenAI rejected the request. "
+                "Check your API key, model access and billing."
+            )
         )
 
-    except APIConnectionError as e:
+    except APIConnectionError:
 
-        logger.error(
-            "OPENAI CONNECTION ERROR: %s",
-            str(e)
-        )
+        logger.exception("OpenAI connection failed.")
 
         raise HTTPException(
             status_code=502,
-            detail="Could not connect to the OpenAI service."
+            detail="Unable to connect to OpenAI. Try again later."
         )
 
-    except APIError as e:
+    except APIError:
 
-        logger.error(
-            "OPENAI API ERROR: %s",
-            str(e)
-        )
+        logger.exception("OpenAI API error.")
 
         raise HTTPException(
             status_code=502,
-            detail="OpenAI service error. Check Render logs."
+            detail="OpenAI API error. Check your Render logs."
         )
 
     except HTTPException:
@@ -198,9 +253,23 @@ def ask_question(data: Question):
 
     except Exception:
 
-        logger.exception("UNEXPECTED BACKEND ERROR")
+        logger.exception("Unexpected backend error.")
 
         raise HTTPException(
             status_code=500,
-            detail="Unexpected backend error. Check Render logs."
+            detail="Unexpected server error. Check Render logs."
         )
+
+# ==================================================
+# 10. SERVER STARTUP
+# ==================================================
+
+@app.on_event("startup")
+def startup_event():
+
+    logger.info("%s backend started.", APP_NAME)
+
+    if client:
+        logger.info("OpenAI client is configured.")
+    else:
+        logger.warning("OpenAI client is not configured.")
