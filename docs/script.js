@@ -574,3 +574,218 @@ const subjects = [
             "te-IN": "భారత రాజ్యాంగం, ప్రభుత్వం, పార్లమెంట్, ప్రాథమిక హక్కులు మరియు విధుల గురించి భారత రాజకీయ వ్యవస్థ వివరిస్తుంది.",
 
          
+            "hi-IN": "भारतीय राजव्यवस्था संविधान, सरकार, संसद, मौलिक अधिकारों और कर्तव्यों के बारे में बताती है। यह भारतीय लोकतंत्र और सिविल सेवा परीक्षाओं को समझने में मदद करती है।"
+        }
+    }
+];
+
+// =====================================
+// LEARN WITH PURPOSE - MAIN FUNCTIONS
+// =====================================
+
+(function () {
+    const language = document.getElementById("language");
+    const micButton = document.getElementById("micButton");
+    const sendButton = document.getElementById("sendButton");
+    const speakButton = document.getElementById("speakButton");
+    const question = document.getElementById("question");
+    const chatHistory = document.getElementById("chatHistory");
+    const status = document.getElementById("status");
+
+    let recognition = null;
+    let lastAnswer = "";
+
+    const welcomeMessages = {
+        "en-IN": "Hello! Welcome to your learning guide. What would you like to understand today?",
+        "te-IN": "నమస్కారం! మీ లెర్నింగ్ గైడ్‌కు స్వాగతం. ఈరోజు మీరు ఏమి నేర్చుకోవాలనుకుంటున్నారు?",
+        "hi-IN": "नमस्ते! आपके लर्निंग गाइड में स्वागत है। आज आप क्या सीखना चाहते हैं?"
+    };
+
+    function getLanguage() {
+        return language ? language.value : "en-IN";
+    }
+
+    function showMessage(message) {
+        if (chatHistory) {
+            chatHistory.textContent = message;
+        }
+    }
+
+    function speakText(message) {
+        if (!("speechSynthesis" in window)) {
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(message);
+        speech.lang = getLanguage();
+        speech.rate = 0.9;
+
+        window.speechSynthesis.speak(speech);
+    }
+
+    function showWelcome() {
+        const message = welcomeMessages[getLanguage()];
+        showMessage(message);
+        speakText(message);
+    }
+
+    function askQuestion() {
+        if (!question) return;
+
+        const userQuestion = question.value.trim();
+
+        if (!userQuestion) {
+            showMessage("Please enter or speak a question.");
+            return;
+        }
+
+        const searchText = userQuestion.toLowerCase();
+        const selectedLanguage = getLanguage();
+
+        let matchedSubject = null;
+
+        for (const subject of subjects) {
+            const found = subject.keywords.some(keyword =>
+                searchText.includes(keyword.toLowerCase())
+            );
+
+            if (found) {
+                matchedSubject = subject;
+                break;
+            }
+        }
+
+        if (!matchedSubject) {
+            const messages = {
+                "en-IN": "I could not understand your question clearly. Please mention the subject or topic you want to learn.",
+                "te-IN": "మీ ప్రశ్నను స్పష్టంగా అర్థం చేసుకోలేకపోయాను. దయచేసి సబ్జెక్ట్ లేదా అంశాన్ని మళ్లీ చెప్పండి.",
+                "hi-IN": "मैं आपका प्रश्न स्पष्ट रूप से नहीं समझ पाया। कृपया विषय का नाम दोबारा बताएं।"
+            };
+
+            showMessage(messages[selectedLanguage]);
+            speakText(messages[selectedLanguage]);
+            return;
+        }
+
+        lastAnswer =
+            matchedSubject.answers[selectedLanguage] ||
+            matchedSubject.answers["en-IN"];
+
+        showMessage(
+            "You asked: " + userQuestion +
+            "\n\nSubject: " + matchedSubject.name +
+            "\n\nExplanation:\n" + lastAnswer +
+            "\n\nWhat would you like to do next?\n" +
+            "1. Explore more\n" +
+            "2. Practise questions\n" +
+            "3. Learn practical applications"
+        );
+
+        speakText(lastAnswer);
+
+        question.value = "";
+    }
+
+    // Send question
+    if (sendButton) {
+        sendButton.addEventListener("click", askQuestion);
+    }
+
+    // Enter key support
+    if (question) {
+        question.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                askQuestion();
+            }
+        });
+    }
+
+    // Change language
+    if (language) {
+        language.addEventListener("change", function() {
+            showWelcome();
+        });
+    }
+
+    // Voice output button
+    if (speakButton) {
+        speakButton.addEventListener("click", function() {
+            if (lastAnswer) {
+                speakText(lastAnswer);
+            } else {
+                showWelcome();
+            }
+        });
+    }
+
+    // Speech recognition
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = function() {
+            if (status) {
+                status.textContent = "Listening...";
+            }
+        };
+
+        recognition.onresult = function(event) {
+            const transcript =
+                event.results[0][0].transcript;
+
+            if (question) {
+                question.value = transcript;
+            }
+
+            if (status) {
+                status.textContent = "Speech recognized. Check your text and press Send.";
+            }
+        };
+
+        recognition.onerror = function() {
+            if (status) {
+                status.textContent =
+                    "Voice recognition failed. Please type your question.";
+            }
+        };
+
+        recognition.onend = function() {
+            if (status && status.textContent === "Listening...") {
+                status.textContent = "Ready";
+            }
+        };
+
+        if (micButton) {
+            micButton.addEventListener("click", function() {
+                recognition.lang = getLanguage();
+                recognition.start();
+            });
+        }
+
+    } else if (status) {
+        status.textContent =
+            "Speech recognition is not supported in this browser.";
+    }
+
+    // Subject topic buttons
+    document.querySelectorAll(".topic").forEach(function(button) {
+        button.addEventListener("click", function() {
+            if (question) {
+                question.value =
+                    button.textContent.trim();
+                askQuestion();
+            }
+        });
+    });
+
+    // Start application
+    showWelcome();
+
+})();
